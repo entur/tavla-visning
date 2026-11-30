@@ -13,6 +13,7 @@ export type BoardDB = {
 	hideClock?: boolean
 	language?: BoardLanguage
 	layout?: LayoutMode
+	language?: BoardLanguage | null
 }
 
 export type BoardId = string
