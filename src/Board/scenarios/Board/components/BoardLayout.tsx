@@ -3,16 +3,16 @@ import { AutoLayout } from '@/Board/scenarios/Board/components/AutoLayout'
 import { GridLayout } from '@/Board/scenarios/Board/components/GridLayout'
 import { HighlightLayout } from '@/Board/scenarios/Board/components/HighlightLayout'
 import { LinearLayout } from '@/Board/scenarios/Board/components/LinearLayout'
-import type { BoardLayout as TBoardLayout } from '@/Shared/types/db-types/boards'
+import type { LayoutMode } from '@/Shared/types/db-types/boards'
 
 type Props = {
 	children: ReactNode
 	tileCount: number
 	fontScale: string
-	layout?: TBoardLayout
+	layout?: LayoutMode
 }
 
-function isValidLayout(layout: TBoardLayout | undefined, tileCount: number) {
+function isValidLayout(layout: LayoutMode | undefined, tileCount: number) {
 	if (tileCount >= 5) return layout === 'auto' || layout === undefined
 	if (layout === 'highlight') return tileCount >= 3 && tileCount <= 4
 	if (layout === 'grid') return tileCount === 4

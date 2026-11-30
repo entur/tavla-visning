@@ -2,7 +2,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { BoardLayout } from '@/Board/scenarios/Board/components/BoardLayout'
-import type { BoardLayout as TBoardLayout } from '@/Shared/types/db-types/boards'
+import type { LayoutMode } from '@/Shared/types/db-types/boards'
 
 function renderTiles(count: number) {
 	return Array.from({ length: count }, (_, i) => {
@@ -13,7 +13,7 @@ function renderTiles(count: number) {
 
 function renderBoardLayout(
 	container: HTMLDivElement,
-	layout: TBoardLayout | undefined,
+	layout: LayoutMode | undefined,
 	tileCount: number,
 ) {
 	act(() => {

@@ -98,8 +98,8 @@ requested layout isn't valid for the current tile count. These bounds are struct
 arbitrary product choice — a 2×2 grid only makes sense with 4 tiles, and `highlight` needs at least
 2 other tiles to stack — so tavla-admin's layout picker enforcing the same bounds isn't duplicated
 business logic that could drift independently; both sides are just reflecting what each layout is.
-Add a new layout by adding a variant to the `BoardLayout` union, a new sibling component, a case in
-`getLayout`'s switch, and (if it has tile-count constraints) a branch in `isValidLayout`.
+Add a new layout by adding a variant to the `LayoutMode` union, a new sibling component, a case in
+`BoardLayout`'s switch, and (if it has tile-count constraints) a branch in `isValidLayout`.
 
 ### Real-Time Mechanisms
 

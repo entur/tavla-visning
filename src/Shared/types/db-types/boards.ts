@@ -12,7 +12,7 @@ export type BoardDB = {
 	hideLogo?: boolean
 	hideClock?: boolean
 	language?: BoardLanguage
-	layout?: BoardLayout
+	layout?: LayoutMode
 }
 
 export type BoardId = string
@@ -35,7 +35,7 @@ export type TransportPalette =
 	| 'reis'
 	| 'brakar'
 
-export type BoardLayout = 'auto' | 'horizontal' | 'vertical' | 'highlight' | 'grid'
+export type LayoutMode = 'auto' | 'horizontal' | 'vertical' | 'highlight' | 'grid'
 
 export type BoardMetaDB = {
 	title?: string
