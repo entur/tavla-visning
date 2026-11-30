@@ -11,7 +11,6 @@ export type BoardDB = {
 	transportPalette?: TransportPalette
 	hideLogo?: boolean
 	hideClock?: boolean
-	language?: BoardLanguage
 	layout?: LayoutMode
 	language?: BoardLanguage | null
 }
