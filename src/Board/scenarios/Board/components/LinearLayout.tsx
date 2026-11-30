@@ -12,7 +12,7 @@ export function LinearLayout({ children, direction, fontScale = '' }: Props) {
 	return (
 		<div className={`flex h-full overflow-hidden ${directionClass} ${fontScale}`}>
 			{Children.map(children, (child) => (
-				<div className="flex-1 overflow-hidden">{child}</div>
+				<div className="flex-1 h-full overflow-hidden">{child}</div>
 			))}
 		</div>
 	)
