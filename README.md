@@ -71,14 +71,18 @@ Med BrowserStack Live og Local Testing kan du åpne din lokale versjon av appen 
 
 > **Bruk Chrome.**  Per 30.11.2026 fikk vi det ikke til å fungere i Safari
 
-1. Bygg og start appen lokalt:
+1. Bygg appen:
    ```bash
-   pnpm build && pnpm preview
+   pnpm build
    ```
-   Bruk `preview`, ikke `pnpm dev`. Dev-serveren leverer moderne JavaScript uten legacy-polyfills, så eldre nettlesere klarer ikke å kjøre den.
-2. Logg inn på [BrowserStack Live](https://live.browserstack.com) i Chrome.
-3. Slå på Local Testing og installer BrowserStack Local-utvidelsen når du blir bedt om det.
-4. Velg OS og nettleser (f.eks. Windows + Chrome 53), og åpne `http://localhost:4173/[boardId]` eller `http://localhost:4173/stop/NSR:StopPlace:59872`.
+2. Start appen lokalt:
+   ```bash
+   pnpm preview
+   ```
+   Bruk `preview`, ikke `pnpm dev`. Dev-serveren leverer moderne JavaScript, så eldre nettlesere klarer ikke å kjøre den.
+3. Logg inn på [BrowserStack Live](https://live.browserstack.com) i Chrome.
+4. Slå på Local Testing og installer BrowserStack Local-utvidelsen når du blir bedt om det.
+5. Velg OS og nettleser (f.eks. Windows + Chrome 53), og åpne `http://localhost:4173/[boardId]` eller `http://localhost:4173/stop/NSR:StopPlace:59872`.
 
 > NB: Merk at endringer du gjør i koden vil kreve at du kjører steg 1 igjen
 
