@@ -11,6 +11,7 @@ export type BoardDB = {
 	transportPalette?: TransportPalette
 	hideLogo?: boolean
 	hideClock?: boolean
+	layout?: LayoutMode
 	language?: BoardLanguage | null
 }
 
@@ -33,6 +34,8 @@ export type TransportPalette =
 	| 'svipper'
 	| 'reis'
 	| 'brakar'
+
+export type LayoutMode = 'auto' | 'horizontal' | 'vertical' | 'highlight' | 'grid'
 
 export type BoardMetaDB = {
 	title?: string
