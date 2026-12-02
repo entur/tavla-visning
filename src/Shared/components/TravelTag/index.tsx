@@ -1,25 +1,47 @@
+import type { BoardLanguage } from '@/Shared/types/db-types/boards'
+import { getColumnLabel } from '@/Shared/utils/translations'
 import type { TTransportMode, TTransportSubmode } from '@/types/graphql-schema'
 import { TransportIcon } from '../TransportIcon'
 
 type ColorMode = TTransportMode | 'regional-bus'
 
-const transportModeNames: Record<TTransportMode, string> = {
-	air: 'Fly',
-	bus: 'Buss',
-	cableway: 'Taubane',
-	water: 'Båt',
-	funicular: 'Kabelbane',
-	lift: 'Heis',
-	rail: 'Tog',
-	metro: 'T-bane',
-	tram: 'Trikk',
-	trolleybus: 'Trolley-buss',
-	monorail: 'Énskinnebane',
-	coach: 'Langdistansebuss',
-	taxi: 'Taxi',
-	carpool: 'Samkjøring',
-	snowAndIce: 'Beltekjøretøy',
-	unknown: 'Ukjent',
+const transportModeNames: Record<BoardLanguage, Record<TTransportMode, string>> = {
+	nb: {
+		air: 'Fly',
+		bus: 'Buss',
+		cableway: 'Taubane',
+		water: 'Båt',
+		funicular: 'Kabelbane',
+		lift: 'Heis',
+		rail: 'Tog',
+		metro: 'T-bane',
+		tram: 'Trikk',
+		trolleybus: 'Trolley-buss',
+		monorail: 'Énskinnebane',
+		coach: 'Langdistansebuss',
+		taxi: 'Taxi',
+		carpool: 'Samkjøring',
+		snowAndIce: 'Beltekjøretøy',
+		unknown: 'Ukjent',
+	},
+	en: {
+		air: 'Plane',
+		bus: 'Bus',
+		cableway: 'Cable car',
+		water: 'Boat',
+		funicular: 'Funicular',
+		lift: 'Lift',
+		rail: 'Train',
+		metro: 'Metro',
+		tram: 'Tram',
+		trolleybus: 'Trolleybus',
+		monorail: 'Monorail',
+		coach: 'Coach',
+		taxi: 'Taxi',
+		carpool: 'Carpool',
+		snowAndIce: 'Snow vehicle',
+		unknown: 'Unknown',
+	},
 }
 
 function getColorMode(
@@ -41,11 +63,13 @@ function TravelTag({
 	publicCode,
 	transportSubmode,
 	cancelled,
+	language,
 }: {
 	transportMode: TTransportMode
 	publicCode: string
 	transportSubmode?: TTransportSubmode
 	cancelled?: boolean
+	language: BoardLanguage
 }) {
 	const colorMode = getColorMode(transportMode, transportSubmode)
 
@@ -58,7 +82,7 @@ function TravelTag({
 	return (
 		<div
 			role="img"
-			aria-label={`${transportModeNames[transportMode]} - linje ${publicCode}`}
+			aria-label={`${transportModeNames[language][transportMode]} - ${getColumnLabel('line', language).toLowerCase()} ${publicCode}`}
 			className={`flex items-center justify-between rounded-sm pl-em-0.5 ${travelTagBackround}`}
 		>
 			<TransportIcon

@@ -32,6 +32,7 @@ function Line() {
 							line.transportMode === 'air' ? (getAirPublicCode(line.id) ?? '') : line.publicCode
 						}
 						cancelled={line.cancelled}
+						language={language}
 					/>
 				</TableCell>
 			))}
