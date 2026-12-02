@@ -49,6 +49,7 @@ function ExpandedNextDeparture({
 					transportSubmode={transportSubmode}
 					publicCode={publicCode}
 					cancelled={departure.cancellation}
+					language={language}
 				/>
 			</div>
 			<div className="flex justify-between items-center mt-4">
