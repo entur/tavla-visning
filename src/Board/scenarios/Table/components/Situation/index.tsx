@@ -42,14 +42,15 @@ function TitleSituation({
 	const { language } = useBoardContext()
 	const preferredLanguage = language === 'en' ? 'en' : 'no'
 
-	const picked =
+	const pickedSituation =
 		situation?.summary.find((summary) => summary.language === preferredLanguage) ??
 		situation?.summary.find((summary) => summary.language === 'no') ??
 		situation?.summary[0] ??
 		situation?.description.find((desc) => desc.language === preferredLanguage) ??
 		situation?.description.find((desc) => desc.language === 'no') ??
 		situation?.description[0]
-	const situationText = picked?.value ?? null
+	const situationText = pickedSituation?.value ?? null
+	const situationLanguage = pickedSituation?.language ?? undefined
 
 	const origin = situation?.origin
 	const shortOrigin = getShortOrigin(origin)
@@ -61,7 +62,7 @@ function TitleSituation({
 			<div className="flex self-start pt-[0.05em] text-[1.8em]">
 				<PageNavigationIcon aria-hidden="true" size="0.5em" />
 			</div>
-			<p className="font-normal line-clamp-2" lang={picked?.language ?? undefined}>
+			<p className="font-normal line-clamp-2" lang={situationLanguage}>
 				{origin && <b>{`${shortOrigin}: `}</b>}
 				{situationText}
 			</p>
