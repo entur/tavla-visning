@@ -18,7 +18,7 @@ function getHeading(language: BoardLanguage, error?: Error) {
 
 function DataFetchingFailed({ error, language }: { error?: Error; language: BoardLanguage }) {
 	return (
-		<div className="flex h-full w-full flex-col items-center justify-center">
+		<div className="flex h-full w-full flex-col items-center justify-center" role="alert">
 			<div className="w-full text-center">
 				<Heading3 className="!text-primary">{getHeading(language, error)}</Heading3>
 				<Paragraph className="!text-primary">{getUiLabel('fetchFailedRetry', language)}</Paragraph>
