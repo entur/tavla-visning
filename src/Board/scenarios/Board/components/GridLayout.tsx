@@ -3,7 +3,7 @@ import { LinearLayout } from '@/Board/scenarios/Board/components/LinearLayout'
 
 type Props = {
 	children: ReactNode
-	fontScale?: string
+	fontScale: string
 }
 
 export function GridLayout({ children, fontScale }: Props) {
