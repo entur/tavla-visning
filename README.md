@@ -65,6 +65,27 @@ Resultater vises i BrowserStack Automate-dashboardet under prosjektet `tavla-vis
 
 Smoketesten kan testes i GitHub Actions ved å opprette en branch `smoketest` og pushe til denne.
 
+### Teste lokal kode i BrowserStack
+
+Med BrowserStack Live og Local Testing kan du åpne din lokale versjon av appen i en eldre nettleser hos BrowserStack, f.eks. Chrome 53 som smoketesten bruker.
+
+> **Bruk Chrome.**  Per 30.11.2026 fikk vi det ikke til å fungere i Safari
+
+1. Bygg appen:
+   ```bash
+   pnpm build
+   ```
+2. Start appen lokalt:
+   ```bash
+   pnpm preview
+   ```
+   Bruk `preview`, ikke `pnpm dev`. Dev-serveren leverer moderne JavaScript, så eldre nettlesere klarer ikke å kjøre den.
+3. Logg inn på [BrowserStack Live](https://live.browserstack.com) i Chrome.
+4. Slå på Local Testing og installer BrowserStack Local-utvidelsen når du blir bedt om det.
+5. Velg OS og nettleser (f.eks. Windows + Chrome 53), og åpne `http://localhost:4173/[boardId]` eller `http://localhost:4173/stop/NSR:StopPlace:59872`.
+
+> NB: Merk at endringer du gjør i koden vil kreve at du kjører steg 1 igjen
+
 ## 🧭 Videre lesing
 
 - [`CLAUDE.md`](CLAUDE.md) — detaljert arkitektur, datakjede, sanntidsmekanismer, path-aliaser og kodestil.
