@@ -1,8 +1,11 @@
 import { reportError, reportSuccess } from '@shared/utils/report'
+import { getServerNow } from '@shared/utils/serverTime'
 import useSWR from 'swr'
 import type { TypedDocumentString } from '@/graphql'
 import { fetcher } from '@/graphql/utils'
 import type { TEndpointNames } from '../assets/env'
+
+type Timestamped<Data> = { result: Data; fetchedAt: number }
 
 export type TUseQueryOptions = {
 	poll: boolean
@@ -32,13 +35,13 @@ export function useQuery<Data, Variables>(
 		mergedOptions.offset ?? 0,
 	]
 
-	const { data, error, isLoading } = useSWR<Data>(
+	const { data, error, isLoading } = useSWR<Timestamped<Data>>(
 		shouldFetch ? key : null,
 		() =>
 			fetcher<Data, Variables>(key)
 				.then((res) => {
 					reportSuccess(mergedOptions.boardId ?? '', 'fetch_journey_planner')
-					return res
+					return { result: res, fetchedAt: getServerNow() }
 				})
 				.catch((err) => {
 					reportError(
@@ -58,7 +61,7 @@ export function useQuery<Data, Variables>(
 		},
 	)
 
-	return { data, error, isLoading }
+	return { data: data?.result, fetchedAt: data?.fetchedAt, error, isLoading }
 }
 export type TQuery<Data, Variables> = {
 	query: TypedDocumentString<Data, Variables>
@@ -89,7 +92,7 @@ export function useQueries<Data, Variables>(
 			)
 				.then((res) => {
 					reportSuccess(boardId ?? '', 'fetch_journey_planner')
-					return res
+					return { result: res, fetchedAt: getServerNow() }
 				})
 				.catch((err) => {
 					reportError(
@@ -103,5 +106,5 @@ export function useQueries<Data, Variables>(
 		swrOptions,
 	)
 
-	return { data, error, isLoading }
+	return { data: data?.result, fetchedAt: data?.fetchedAt, error, isLoading }
 }

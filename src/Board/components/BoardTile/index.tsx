@@ -3,8 +3,7 @@ import { Loader } from '@entur/loader'
 import { Tile, type TileVariants } from '@src/Shared/components/Tile'
 import { type ReactNode, useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
-import type { CustomName } from '@/Board/hooks/useTileData'
-import type { TileSituation } from '@/Board/scenarios/Board/utils'
+import type { CustomName, TileFetchState } from '@/Board/hooks/useTileData'
 import { Table } from '@/Board/scenarios/Table'
 import { ExpandedNextDeparture } from '@/Board/scenarios/Table/components/ExpandedNextDeparture'
 import { StopPlaceQuayDeviation } from '@/Board/scenarios/Table/components/StopPlaceDeviation'
@@ -18,20 +17,13 @@ import type {
 } from '@/Shared/types/db-types/boards'
 import { reportError, reportWarning } from '@/Shared/utils/report'
 import { getUiLabel } from '@/Shared/utils/translations'
-import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 import { DataFetchingFailed } from '../DataFetchingFailed'
 
 interface BaseTileProps {
-	displayName?: string
-	estimatedCalls: TDepartureFragment[]
-	situations: TSituationFragment[]
-	uniqueSituations: TileSituation[]
-	currentSituationIndex: number
+	fetchState: TileFetchState
 
-	isLoading: boolean
-	error?: Error
-	hasData: boolean
-	hasReceivedDepartures: boolean
+	displayName?: string
+	currentSituationIndex: number
 
 	columns: TileColumnDB[]
 	walkingDistance?: BoardWalkingDistanceDB
@@ -71,15 +63,9 @@ export const DEFAULT_COMBINED_COLUMNS_ARRIVALS: TileColumnDB[] = [
 ]
 
 export function BoardTile({
+	fetchState,
 	displayName,
-	estimatedCalls,
-	situations,
-	uniqueSituations,
 	currentSituationIndex,
-	isLoading,
-	error,
-	hasData,
-	hasReceivedDepartures,
 	columns,
 	walkingDistance,
 	drivingDistance,
@@ -90,28 +76,26 @@ export function BoardTile({
 	size,
 }: BaseTileProps) {
 	const { isArrivals, language, boardId } = useBoardContext()
-	const hasFetchError = !!error
-	const isCacheExpired = hasReceivedDepartures && hasFetchError && estimatedCalls.length === 0
-	const showingCachedData = hasFetchError && hasData && !isCacheExpired
+	const status = fetchState.status
 
 	useEffect(() => {
-		if (showingCachedData) {
+		if (status === 'stale') {
 			reportWarning(
 				boardId ?? '',
 				'showing_cached_data',
 				'Fetch failed, showing cached departures/arrivals that have not expired.',
 			)
 		}
-		if (isCacheExpired) {
+		if (status === 'expired') {
 			reportError(
 				boardId ?? '',
 				'error_screen_cache_expired',
 				'Showing error screen, all cached departures/arrivals have expired.',
 			)
 		}
-	}, [showingCachedData, isCacheExpired, boardId])
+	}, [status, boardId])
 
-	if (isLoading && !hasData) {
+	if (fetchState.status === 'loading') {
 		return (
 			<Tile state="loading" size={size}>
 				<Loader role="status">
@@ -121,15 +105,18 @@ export function BoardTile({
 		)
 	}
 
-	if (!hasData || isCacheExpired) {
+	if (fetchState.status === 'failed' || fetchState.status === 'expired') {
 		return (
 			<Tile state="error" size={size}>
-				<DataFetchingFailed error={error} language={language} />
+				<DataFetchingFailed error={fetchState.error} language={language} />
 			</Tile>
 		)
 	}
 
-	if (!estimatedCalls || estimatedCalls.length === 0) {
+	const { estimatedCalls, situations, uniqueSituations } = fetchState.content
+	const hasFetchError = fetchState.status === 'stale'
+
+	if (estimatedCalls.length === 0) {
 		return (
 			<Tile state="empty" size={size}>
 				<div className="grow overflow-hidden">

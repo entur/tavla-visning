@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import { GetQuayQuery, StopPlaceQuery } from '@/graphql'
 import { useQueries, useQuery } from '@/Shared/hooks/useQuery'
 import { useServerNow } from '@/Shared/hooks/useServerNow'
 import type { FilterQuayDB, TileDB } from '@/Shared/types/db-types/boards'
-import { getServerNow } from '@/Shared/utils/serverTime'
 import { getPlatformLabel } from '@/Shared/utils/translations'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 import type { TEstimatedCallFilterInput, TTransportMode } from '@/types/graphql-schema'
@@ -23,44 +22,96 @@ export type CustomName = {
 	customName: string
 }
 
-interface TileData {
-	displayName?: string
+export type TileContent = {
 	estimatedCalls: TDepartureFragment[]
 	situations: TSituationFragment[]
 	uniqueSituations: TileSituation[]
-	currentSituationIndex: number
+}
+
+export type TileFetchState =
+	| { status: 'loading' }
+	| { status: 'failed'; error?: Error }
+	| { status: 'fresh'; content: TileContent; lastUpdated: number }
+	| { status: 'stale'; content: TileContent; error: Error; lastUpdated: number }
+	| { status: 'expired'; error: Error; lastUpdated: number }
+
+export type TileFetchInput = {
 	isLoading: boolean
 	error?: Error
 	hasData: boolean
 	hasReceivedDepartures: boolean
-	customNames?: CustomName[]
-	lastUpdated: number | null
+	content: TileContent
+	lastUpdated?: number
 }
 
-export type CacheStatus = {
-	showingCachedData: boolean
-	lastUpdated: number | null
-}
-
-export function getCacheStatus(tileData: TileData): CacheStatus {
-	return {
-		showingCachedData: !!tileData.error && tileData.hasData,
-		lastUpdated: tileData.lastUpdated ?? null,
+export function getTileFetchState({
+	isLoading,
+	error,
+	hasData,
+	hasReceivedDepartures,
+	content,
+	lastUpdated,
+}: TileFetchInput): TileFetchState {
+	if (!hasData || lastUpdated === undefined) {
+		return isLoading ? { status: 'loading' } : { status: 'failed', error }
 	}
+	if (error && hasReceivedDepartures && content.estimatedCalls.length === 0) {
+		return { status: 'expired', error, lastUpdated }
+	}
+	if (error) {
+		return { status: 'stale', content, error, lastUpdated }
+	}
+	return { status: 'fresh', content, lastUpdated }
 }
 
-function useLastSuccessfulUpdate(
-	hasError: boolean,
-	hasData: boolean,
-	...dataRefs: unknown[]
-): number | null {
-	const [lastUpdated, setLastUpdated] = useState<number | null>(null)
+export type TileCacheStatus = {
+	status: 'stale' | 'expired'
+	lastUpdated: number
+}
+
+/**
+ * Henter cache-statusen til en tile, eller null hvis den ikke viser lagrede data.
+ *
+ * Bevisst valg: `expired` teller også, så banneret om lagrede data vises sammen med feilskjermen og
+ * forteller hvor lenge tavla har vært uten oppdaterte data.
+ */
+export function getCacheStatus(fetchState: TileFetchState): TileCacheStatus | null {
+	if (fetchState.status === 'stale' || fetchState.status === 'expired') {
+		return { status: fetchState.status, lastUpdated: fetchState.lastUpdated }
+	}
+	return null
+}
+
+/**
+ * Rapporterer cache-statusen til en tile opp til `Board`, og fjerner den ved unmount. `Board`
+ * bruker dette til å avgjøre om banneret om lagrede data skal vises.
+ */
+export function useReportCacheStatus(
+	tileId: string,
+	fetchState: TileFetchState,
+	onCacheStatusChange?: (tileId: string, cacheStatus: TileCacheStatus | null) => void,
+) {
+	// Effekten avhenger av feltene, ikke objektet, så den bare kjører når de faktisk endres
+	const cacheStatus = getCacheStatus(fetchState)
+	const status = cacheStatus?.status
+	const lastUpdated = cacheStatus?.lastUpdated
+
 	useEffect(() => {
-		if (!hasError && hasData) {
-			setLastUpdated(getServerNow())
+		onCacheStatusChange?.(
+			tileId,
+			status && lastUpdated !== undefined ? { status, lastUpdated } : null,
+		)
+		return () => {
+			onCacheStatusChange?.(tileId, null)
 		}
-	}, [hasError, hasData, ...dataRefs])
-	return lastUpdated
+	}, [onCacheStatusChange, tileId, status, lastUpdated])
+}
+
+type TileData = {
+	displayName?: string
+	customNames?: CustomName[]
+	currentSituationIndex: number
+	fetchState: TileFetchState
 }
 
 export type TileDataSource = 'quays' | 'stopPlace'
@@ -204,6 +255,7 @@ export function useQuaysTileData(
 
 	const {
 		data: quaysData,
+		fetchedAt: quaysFetchedAt,
 		isLoading: quaysLoading,
 		error: quaysError,
 	} = useQueries(quayQueries, boardId)
@@ -232,19 +284,22 @@ export function useQuaysTileData(
 	const accumulatedQuaysSituations = getAccumulatedTileSituations(departures, quaysSituations)
 
 	const quaysSituationIndex = useCycler(accumulatedQuaysSituations ?? [], 10000)
-	const lastUpdated = useLastSuccessfulUpdate(!!quaysError, quayResults.length > 0, quaysData)
 
 	return {
 		displayName: (displayName ?? name) || quayResults[0]?.name,
-		estimatedCalls: departures,
-		situations: quaysSituations ?? [],
-		uniqueSituations: accumulatedQuaysSituations,
 		currentSituationIndex: quaysSituationIndex,
-		isLoading: quaysLoading,
-		error: quaysError,
-		hasData: quayResults.length > 0,
-		hasReceivedDepartures: quayResults.some((quay) => quay.estimatedCalls.length > 0),
-		lastUpdated,
+		fetchState: getTileFetchState({
+			isLoading: quaysLoading,
+			error: quaysError,
+			hasData: quayResults.length > 0,
+			hasReceivedDepartures: quayResults.some((quay) => quay.estimatedCalls.length > 0),
+			content: {
+				estimatedCalls: departures,
+				situations: quaysSituations ?? [],
+				uniqueSituations: accumulatedQuaysSituations,
+			},
+			lastUpdated: quaysFetchedAt,
+		}),
 	}
 }
 
@@ -268,6 +323,7 @@ export function useStopPlaceTileData(
 
 	const {
 		data: stopPlaceData,
+		fetchedAt: stopPlaceFetchedAt,
 		isLoading: stopPlaceLoading,
 		error: stopPlaceError,
 	} = useQuery(
@@ -314,23 +370,21 @@ export function useStopPlaceTileData(
 
 	const currentSituationIndex = useCycler(stopPlaceSituations ?? [], 10000)
 
-	const lastUpdated = useLastSuccessfulUpdate(
-		!!stopPlaceError,
-		!!stopPlaceData?.stopPlace,
-		stopPlaceData,
-	)
-
 	return {
 		displayName: (displayName ?? name) || stopPlaceData?.stopPlace?.name,
-		estimatedCalls: filteredCalls,
-		situations,
-		uniqueSituations: stopPlaceSituations ?? [],
 		currentSituationIndex,
-		isLoading: stopPlaceLoading,
-		error: stopPlaceError,
-		hasData: !!stopPlaceData?.stopPlace,
-		hasReceivedDepartures: (stopPlaceData?.stopPlace?.estimatedCalls?.length ?? 0) > 0,
-		lastUpdated,
+		fetchState: getTileFetchState({
+			isLoading: stopPlaceLoading,
+			error: stopPlaceError,
+			hasData: !!stopPlaceData?.stopPlace,
+			hasReceivedDepartures: (stopPlaceData?.stopPlace?.estimatedCalls?.length ?? 0) > 0,
+			content: {
+				estimatedCalls: filteredCalls,
+				situations,
+				uniqueSituations: stopPlaceSituations ?? [],
+			},
+			lastUpdated: stopPlaceFetchedAt,
+		}),
 	}
 }
 
@@ -389,12 +443,14 @@ export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean
 
 	const {
 		data: stopPlaceData,
+		fetchedAt: stopPlaceFetchedAt,
 		error: stopPlaceError,
 		isLoading: stopPlaceLoading,
 	} = useQueries(stopPlaceQueries, boardId)
 
 	const {
 		data: quaysData,
+		fetchedAt: quaysFetchedAt,
 		error: quaysError,
 		isLoading: quaysLoading,
 	} = useQueries(quayQueries, boardId)
@@ -457,25 +513,25 @@ export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean
 		.map((tile) => (tile.displayName ? { uuid: tile.uuid, customName: tile.displayName } : null))
 		.filter(isNotNullOrUndefined) as CustomName[]
 
-	const lastUpdated = useLastSuccessfulUpdate(
-		!!(stopPlaceError || quaysError),
-		!!(stopPlaceData?.length || quaysData?.length),
-		stopPlaceData,
-		quaysData,
-	)
+	const fetchedAtValues = [stopPlaceFetchedAt, quaysFetchedAt].filter(isNotNullOrUndefined)
+	const lastUpdated = fetchedAtValues.length ? Math.min(...fetchedAtValues) : undefined
 
 	return {
 		displayName: undefined,
-		estimatedCalls: departures,
-		situations: combinedSituations,
-		uniqueSituations: uniqueSituations ?? [],
-		currentSituationIndex,
-		isLoading: stopPlaceLoading || quaysLoading,
-		error: stopPlaceError || quaysError,
-		hasData: !!(stopPlaceData?.length || quaysData?.length),
-		hasReceivedDepartures: estimatedCalls.length > 0,
 		customNames,
-		lastUpdated,
+		currentSituationIndex,
+		fetchState: getTileFetchState({
+			isLoading: stopPlaceLoading || quaysLoading,
+			error: stopPlaceError || quaysError,
+			hasData: !!(stopPlaceData?.length || quaysData?.length),
+			hasReceivedDepartures: estimatedCalls.length > 0,
+			content: {
+				estimatedCalls: departures,
+				situations: combinedSituations,
+				uniqueSituations: uniqueSituations ?? [],
+			},
+			lastUpdated,
+		}),
 	}
 }
 
