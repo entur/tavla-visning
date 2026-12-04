@@ -4,7 +4,7 @@ import { ValidationInfoFilledIcon } from '@entur/icons'
 import { LeadParagraph } from '@entur/typography'
 import { useCallback, useState } from 'react'
 import { BoardContext } from '@/Board/context'
-import type { CacheStatus } from '@/Board/hooks/useTileData'
+import type { TileCacheStatus } from '@/Board/hooks/useTileData'
 import { BoardLayout } from '@/Board/scenarios/Board/components/BoardLayout'
 import { useServerNow } from '@/Shared/hooks/useServerNow'
 import type { BoardDB } from '@/Shared/types/db-types/boards'
@@ -21,18 +21,21 @@ function Board({
 	board: BoardDB
 	onDisplayNameChange?: (name: string | undefined) => void
 }) {
-	const [cacheStatuses, setCacheStatuses] = useState<Record<string, CacheStatus>>({})
+	const [cacheStatuses, setCacheStatuses] = useState<Record<string, TileCacheStatus>>({})
 	const now = useServerNow()
 
-	const handleCachedDataChange = useCallback((tileId: string, status: CacheStatus | null) => {
-		setCacheStatuses((prev) => {
-			if (status === null) {
-				const { [tileId]: _removed, ...rest } = prev
-				return rest
-			}
-			return { ...prev, [tileId]: status }
-		})
-	}, [])
+	const handleCacheStatusChange = useCallback(
+		(tileId: string, cacheStatus: TileCacheStatus | null) => {
+			setCacheStatuses((prev) => {
+				if (cacheStatus === null) {
+					const { [tileId]: _removed, ...rest } = prev
+					return rest
+				}
+				return { ...prev, [tileId]: cacheStatus }
+			})
+		},
+		[],
+	)
 
 	if (!board.tiles?.length)
 		return (
@@ -52,13 +55,11 @@ function Board({
 		return 'normal'
 	}
 
-	const tilesShowingCachedData = Object.values(cacheStatuses).filter(
-		(status) => status.showingCachedData,
-	)
-	const oldestLastUpdated = tilesShowingCachedData.length
-		? Math.min(...tilesShowingCachedData.map((status) => status.lastUpdated ?? now))
-		: null
+	const cachedLastUpdated = Object.values(cacheStatuses).map(({ lastUpdated }) => lastUpdated)
+	const oldestLastUpdated = cachedLastUpdated.length ? Math.min(...cachedLastUpdated) : null
 	const minutesAgo = oldestLastUpdated ? Math.floor((now - oldestLastUpdated) / 60000) : 0
+	const showCacheInfoMessage =
+		oldestLastUpdated !== null && minutesAgo >= CACHE_INFO_MESSAGE_THRESHOLD_MINUTES
 
 	return (
 		<BoardContext.Provider
@@ -68,7 +69,7 @@ function Board({
 				language,
 			}}
 		>
-			{tilesShowingCachedData.length > 0 && minutesAgo >= CACHE_INFO_MESSAGE_THRESHOLD_MINUTES && (
+			{showCacheInfoMessage && (
 				<div className="flex flex-row items-center gap-2" role="status">
 					<ValidationInfoFilledIcon color="var(--info-color)" size={24} aria-hidden />
 					<LeadParagraph className="m-0">
@@ -86,7 +87,7 @@ function Board({
 						key={tiles.map((tile) => tile.uuid).join('-')}
 						combinedTile={tiles}
 						size="tall"
-						onCachedDataChange={handleCachedDataChange}
+						onCacheStatusChange={handleCacheStatusChange}
 					/>
 				) : (
 					tiles.map((tile, index) => {
@@ -95,7 +96,7 @@ function Board({
 								key={tile.uuid}
 								{...tile}
 								size={getTileSize(index)}
-								onCachedDataChange={handleCachedDataChange}
+								onCacheStatusChange={handleCacheStatusChange}
 								onDisplayNameChange={onDisplayNameChange}
 							/>
 						)

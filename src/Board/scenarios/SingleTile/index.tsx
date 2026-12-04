@@ -6,10 +6,10 @@ import {
 import { useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import {
-	type CacheStatus,
-	getCacheStatus,
 	resolveTileDataSource,
+	type TileCacheStatus,
 	useQuaysTileData,
+	useReportCacheStatus,
 	useStopPlaceTileData,
 } from '@/Board/hooks/useTileData'
 import type { TileVariants } from '@/Shared/components/Tile'
@@ -17,7 +17,7 @@ import type { TileDB } from '@/Shared/types/db-types/boards'
 
 type Props = TileDB & {
 	size?: TileVariants['size']
-	onCachedDataChange?: (tileId: string, status: CacheStatus | null) => void
+	onCacheStatusChange?: (tileId: string, cacheStatus: TileCacheStatus | null) => void
 	onDisplayNameChange?: (name: string | undefined) => void
 }
 
@@ -32,17 +32,8 @@ export function SingleTile(props: Props) {
 function QuaysTile(props: Props) {
 	const { isArrivals } = useBoardContext()
 	const tileData = useQuaysTileData(props, isArrivals)
-	const cacheStatus = getCacheStatus(tileData)
 
-	useEffect(() => {
-		props.onCachedDataChange?.(props.uuid, {
-			showingCachedData: cacheStatus.showingCachedData,
-			lastUpdated: cacheStatus.lastUpdated,
-		})
-		return () => {
-			props.onCachedDataChange?.(props.uuid, null)
-		}
-	}, [props.onCachedDataChange, props.uuid, cacheStatus.showingCachedData, cacheStatus.lastUpdated])
+	useReportCacheStatus(props.uuid, tileData.fetchState, props.onCacheStatusChange)
 
 	useEffect(() => {
 		props.onDisplayNameChange?.(tileData.displayName)
@@ -65,17 +56,7 @@ function QuaysTile(props: Props) {
 function StopPlaceTile(props: Props) {
 	const { isArrivals } = useBoardContext()
 	const tileData = useStopPlaceTileData(props, isArrivals)
-	const cacheStatus = getCacheStatus(tileData)
-
-	useEffect(() => {
-		props.onCachedDataChange?.(props.uuid, {
-			showingCachedData: cacheStatus.showingCachedData,
-			lastUpdated: cacheStatus.lastUpdated,
-		})
-		return () => {
-			props.onCachedDataChange?.(props.uuid, null)
-		}
-	}, [props.onCachedDataChange, props.uuid, cacheStatus.showingCachedData, cacheStatus.lastUpdated])
+	useReportCacheStatus(props.uuid, tileData.fetchState, props.onCacheStatusChange)
 
 	useEffect(() => {
 		props.onDisplayNameChange?.(tileData.displayName)

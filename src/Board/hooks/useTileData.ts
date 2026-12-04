@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import { GetQuayQuery, StopPlaceQuery } from '@/graphql'
 import { useQueries, useQuery } from '@/Shared/hooks/useQuery'
 import { useServerNow } from '@/Shared/hooks/useServerNow'
 import type { FilterQuayDB, TileDB } from '@/Shared/types/db-types/boards'
-import { getServerNow } from '@/Shared/utils/serverTime'
 import { getPlatformLabel } from '@/Shared/utils/translations'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 import type { TEstimatedCallFilterInput, TTransportMode } from '@/types/graphql-schema'
@@ -23,44 +22,104 @@ export type CustomName = {
 	customName: string
 }
 
-interface TileData {
-	displayName?: string
+export type TileContent = {
 	estimatedCalls: TDepartureFragment[]
 	situations: TSituationFragment[]
 	uniqueSituations: TileSituation[]
-	currentSituationIndex: number
+}
+
+export type TileFetchState =
+	| { status: 'loading' }
+	| { status: 'failed'; error?: Error }
+	| { status: 'fresh'; content: TileContent; lastUpdated: number }
+	| { status: 'stale'; content: TileContent; error: Error; lastUpdated: number }
+	| { status: 'expired'; error: Error; lastUpdated: number }
+
+export type TileFetchInput = {
 	isLoading: boolean
 	error?: Error
 	hasData: boolean
 	hasReceivedDepartures: boolean
-	customNames?: CustomName[]
-	lastUpdated: number | null
+	content: TileContent
+	lastUpdated?: number
 }
 
-export type CacheStatus = {
-	showingCachedData: boolean
-	lastUpdated: number | null
-}
-
-export function getCacheStatus(tileData: TileData): CacheStatus {
-	return {
-		showingCachedData: !!tileData.error && tileData.hasData,
-		lastUpdated: tileData.lastUpdated ?? null,
+/**
+ * Works out the fetch state of a tile from its raw fetch flags and content.
+ *
+ * @param input Raw fetch flags, content and `lastUpdated` from the tile hooks
+ * @returns The tile's `TileFetchState`
+ */
+export function getTileFetchState({
+	isLoading,
+	error,
+	hasData,
+	hasReceivedDepartures,
+	content,
+	lastUpdated,
+}: TileFetchInput): TileFetchState {
+	if (!hasData || lastUpdated === undefined) {
+		return isLoading ? { status: 'loading' } : { status: 'failed', error }
 	}
+	if (error && hasReceivedDepartures && content.estimatedCalls.length === 0) {
+		return { status: 'expired', error, lastUpdated }
+	}
+	if (error) {
+		return { status: 'stale', content, error, lastUpdated }
+	}
+	return { status: 'fresh', content, lastUpdated }
 }
 
-function useLastSuccessfulUpdate(
-	hasError: boolean,
-	hasData: boolean,
-	...dataRefs: unknown[]
-): number | null {
-	const [lastUpdated, setLastUpdated] = useState<number | null>(null)
+export type TileCacheStatus = {
+	status: 'stale' | 'expired'
+	lastUpdated: number
+}
+
+/**
+ * Gets the cache status of a tile, or null if it is not showing cached data.
+ *
+ * @param fetchState The tile's fetch state
+ * @returns The status and `lastUpdated` if the tile is `stale` or `expired`, otherwise null
+ */
+export function getCacheStatus(fetchState: TileFetchState): TileCacheStatus | null {
+	if (fetchState.status === 'stale' || fetchState.status === 'expired') {
+		return { status: fetchState.status, lastUpdated: fetchState.lastUpdated }
+	}
+	return null
+}
+
+/**
+ * Reports a tile's cache status when it changes, and removes it on unmount.
+ *
+ * @param tileId Id the status is reported under
+ * @param fetchState The tile's fetch state
+ * @param onCacheStatusChange Callback from `Board` that receives the status, or null
+ */
+export function useReportCacheStatus(
+	tileId: string,
+	fetchState: TileFetchState,
+	onCacheStatusChange?: (tileId: string, cacheStatus: TileCacheStatus | null) => void,
+) {
+	const cacheStatus = getCacheStatus(fetchState)
+	const status = cacheStatus?.status
+	const lastUpdated = cacheStatus?.lastUpdated
+
 	useEffect(() => {
-		if (!hasError && hasData) {
-			setLastUpdated(getServerNow())
+		onCacheStatusChange?.(
+			tileId,
+			status && lastUpdated !== undefined ? { status, lastUpdated } : null,
+		)
+		return () => {
+			onCacheStatusChange?.(tileId, null)
 		}
-	}, [hasError, hasData, ...dataRefs])
-	return lastUpdated
+	}, [onCacheStatusChange, tileId, status, lastUpdated])
+}
+
+type TileData = {
+	displayName?: string
+	customNames?: CustomName[]
+	currentSituationIndex: number
+	fetchState: TileFetchState
 }
 
 export type TileDataSource = 'quays' | 'stopPlace'
@@ -69,15 +128,15 @@ const ARRIVAL_HOLD_TIME_MINUTES = -5
 const DEFAULT_NUMBER_OF_DEPARTURES = 20
 
 /**
- * Filtrerer bort avganger som allerede har passert gjeldende tidspunkt.
+ * Filters out departures that have already passed the current time.
  *
- * For ankomster holdes avgangen synlig i noen minutter etter forventet ankomsttidspunkt,
- * se `ARRIVAL_HOLD_TIME_MINUTES`.
+ * For arrivals, the departure stays visible for a few minutes after the expected arrival time,
+ * see `ARRIVAL_HOLD_TIME_MINUTES`.
  *
- * @param departures Avganger som skal filtreres
- * @param now Gjeldende tidspunkt (ms) avgangene filtreres mot
- * @param isArrivals Om det er ankomsttid (true) eller avgangstid (false) som skal vurderes
- * @returns Avgangene som skal vises på Tavla
+ * @param departures Departures to filter
+ * @param now Current time (ms) to filter the departures against
+ * @param isArrivals Whether to compare arrival time (true) or departure time (false)
+ * @returns The departures to show on the board
  */
 function filterPastDepartures(
 	departures: TDepartureFragment[],
@@ -92,22 +151,22 @@ function filterPastDepartures(
 }
 
 /**
- * Bestemmer hvilken datakilde som skal brukes for å hente avganger for en gitt tile.
+ * Determines which data source to use when fetching departures for a given tile.
  *
- * Et quaysFilter med 0 valgte quays betraktes som et helt stoppested (stopPlace), ikke quays.
+ * A quaysFilter with 0 selected quays is treated as a whole stop place (stopPlace), not quays.
  *
- * @param tile Tile (eller utdrag av felter) datakilden skal bestemmes for
- * @returns 'quays' hvis det finnes konkrete quays å spørre mot, ellers 'stopPlace'
+ * @param tile Tile (or a subset of its fields) to get the data source for
+ * @returns 'quays' if there are specific quays to query, otherwise 'stopPlace'
  */
 export function resolveTileDataSource(tile: Pick<TileDB, 'filter'>): TileDataSource {
 	return tile.filter?.type === 'quaysFilter' && tile.filter.quays.length > 0 ? 'quays' : 'stopPlace'
 }
 
 /**
- * Henter listen med quays en tile skal spørres mot.
+ * Gets the list of quays a tile should be queried against.
  *
- * @param tile Tile (eller utdrag av felter) quays skal hentes for
- * @returns Quays fra filter.quays hvis satt, ellers tomt array
+ * @param tile Tile (or a subset of its fields) to get quays for
+ * @returns Quays from filter.quays if set, otherwise an empty array
  */
 export function getQuaysToQuery(tile: Pick<TileDB, 'filter'>): FilterQuayDB[] {
 	if (tile.filter?.type === 'quaysFilter') return tile.filter.quays
@@ -115,10 +174,10 @@ export function getQuaysToQuery(tile: Pick<TileDB, 'filter'>): FilterQuayDB[] {
 }
 
 /**
- * Henter linje- og transportmodusfilter for en tile med stopPlace-filter.
+ * Gets the line and transport mode filter for a tile with a stopPlace filter.
  *
- * @param tile Tile (eller utdrag av felter) filteret skal hentes fra
- * @returns Valgte linjer og transportmoduser hvis tile har et stopPlaceFilter, ellers et tomt objekt
+ * @param tile Tile (or a subset of its fields) to get the filter from
+ * @returns Selected lines and transport modes if the tile has a stopPlaceFilter, otherwise an empty object
  */
 export function getStopPlaceFilterValues(tile: Pick<TileDB, 'filter'>): {
 	selectedLines?: string[]
@@ -134,12 +193,12 @@ export function getStopPlaceFilterValues(tile: Pick<TileDB, 'filter'>): {
 }
 
 /**
- * Bygger filter for avganger som skal hentes basert på valgte linjer og transportmoduser.
+ * Builds the filter for which departures to fetch, based on selected lines and transport modes.
  *
- * Oppretter et array med et filterobjekt som inneholder et array med valgte linjer og et array med valgte transportmoduser.
- * Det benyttes OR-logikk mellom linjer og transportmoduser siden de er i samme select-array.
+ * Creates an array with one filter object holding an array of selected lines and an array of selected transport modes.
+ * Lines and transport modes are OR'ed, since they are in the same select array.
  *
- * Struktur på filterobjektet som returneres:
+ * Shape of the returned filter object:
  * [
  *   {
  *     select: [
@@ -149,9 +208,9 @@ export function getStopPlaceFilterValues(tile: Pick<TileDB, 'filter'>): {
  *   }
  * ]
  *
- * @param selectedLines Spesifikke linjer som skal inkluderes i filteret
- * @param selectedTransportModes Transportmoduser som skal inkluderes i filteret
- * @returns undefined hvis ingen filter er satt, ellers et array med filterobjekter
+ * @param selectedLines Specific lines to include in the filter
+ * @param selectedTransportModes Transport modes to include in the filter
+ * @returns undefined if no filter is set, otherwise an array of filter objects
  */
 export function buildEstimatedCallFilters(
 	selectedLines?: string[],
@@ -169,14 +228,14 @@ export function buildEstimatedCallFilters(
 }
 
 /**
- * Henter avgangsdata for en tile som peker på én eller flere konkrete quays.
+ * Fetches departure data for a tile that points to one or more specific quays.
  *
- * Spør opp hvert quay individuelt via `getQuay`-spørringen, slår sammen avganger og situasjoner
- * på tvers av quayene, filtrerer bort passerte avganger og sorterer resterende etter tid.
+ * Queries each quay individually via the `getQuay` query, merges departures and situations across
+ * the quays, filters out past departures and sorts the rest by time.
  *
- * @param tile Tile-konfigurasjonen (filter, quays, offset, navn) avgangsdata skal hentes for
- * @param isArrivals Om visningen gjelder ankomster (true) eller avganger (false/undefined)
- * @returns Samlet avgangs- og situasjonsdata for tilen, inkludert lasting-/feiltilstand
+ * @param tile Tile configuration (filter, quays, offset, name) to fetch departure data for
+ * @param isArrivals Whether the view shows arrivals (true) or departures (false/undefined)
+ * @returns Combined departure and situation data for the tile, including its fetch state
  */
 export function useQuaysTileData(
 	{ filter, offset, displayName, name }: TileDB,
@@ -204,6 +263,7 @@ export function useQuaysTileData(
 
 	const {
 		data: quaysData,
+		fetchedAt: quaysFetchedAt,
 		isLoading: quaysLoading,
 		error: quaysError,
 	} = useQueries(quayQueries, boardId)
@@ -232,31 +292,34 @@ export function useQuaysTileData(
 	const accumulatedQuaysSituations = getAccumulatedTileSituations(departures, quaysSituations)
 
 	const quaysSituationIndex = useCycler(accumulatedQuaysSituations ?? [], 10000)
-	const lastUpdated = useLastSuccessfulUpdate(!!quaysError, quayResults.length > 0, quaysData)
 
 	return {
 		displayName: (displayName ?? name) || quayResults[0]?.name,
-		estimatedCalls: departures,
-		situations: quaysSituations ?? [],
-		uniqueSituations: accumulatedQuaysSituations,
 		currentSituationIndex: quaysSituationIndex,
-		isLoading: quaysLoading,
-		error: quaysError,
-		hasData: quayResults.length > 0,
-		hasReceivedDepartures: quayResults.some((quay) => quay.estimatedCalls.length > 0),
-		lastUpdated,
+		fetchState: getTileFetchState({
+			isLoading: quaysLoading,
+			error: quaysError,
+			hasData: quayResults.length > 0,
+			hasReceivedDepartures: quayResults.some((quay) => quay.estimatedCalls.length > 0),
+			content: {
+				estimatedCalls: departures,
+				situations: quaysSituations ?? [],
+				uniqueSituations: accumulatedQuaysSituations,
+			},
+			lastUpdated: quaysFetchedAt,
+		}),
 	}
 }
 
 /**
- * Henter avgangsdata for en tile som viser et helt stoppested.
+ * Fetches departure data for a tile that shows a whole stop place.
  *
- * Spør opp stoppestedet via `StopPlace`-spørringen, filtrerer bort passerte avganger, og kombinerer
- * situasjoner fra stoppestedet med situasjoner fra eventuelt valgte quays.
+ * Queries the stop place via the `StopPlace` query, filters out past departures, and combines
+ * situations from the stop place with situations from any selected quays.
  *
- * @param tile Tile-data som avgangsdata skal hentes for
- * @param isArrivals Om visningen gjelder ankomster (true) eller avganger (false)
- * @returns Samlet avgangs- og situasjonsdata for tilen, inkludert lasting-/feiltilstand
+ * @param tile Tile data to fetch departure data for
+ * @param isArrivals Whether the view shows arrivals (true) or departures (false)
+ * @returns Combined departure and situation data for the tile, including its fetch state
  */
 export function useStopPlaceTileData(
 	{ stopPlaceId, filter, offset, displayName, name }: TileDB,
@@ -268,6 +331,7 @@ export function useStopPlaceTileData(
 
 	const {
 		data: stopPlaceData,
+		fetchedAt: stopPlaceFetchedAt,
 		isLoading: stopPlaceLoading,
 		error: stopPlaceError,
 	} = useQuery(
@@ -314,35 +378,33 @@ export function useStopPlaceTileData(
 
 	const currentSituationIndex = useCycler(stopPlaceSituations ?? [], 10000)
 
-	const lastUpdated = useLastSuccessfulUpdate(
-		!!stopPlaceError,
-		!!stopPlaceData?.stopPlace,
-		stopPlaceData,
-	)
-
 	return {
 		displayName: (displayName ?? name) || stopPlaceData?.stopPlace?.name,
-		estimatedCalls: filteredCalls,
-		situations,
-		uniqueSituations: stopPlaceSituations ?? [],
 		currentSituationIndex,
-		isLoading: stopPlaceLoading,
-		error: stopPlaceError,
-		hasData: !!stopPlaceData?.stopPlace,
-		hasReceivedDepartures: (stopPlaceData?.stopPlace?.estimatedCalls?.length ?? 0) > 0,
-		lastUpdated,
+		fetchState: getTileFetchState({
+			isLoading: stopPlaceLoading,
+			error: stopPlaceError,
+			hasData: !!stopPlaceData?.stopPlace,
+			hasReceivedDepartures: (stopPlaceData?.stopPlace?.estimatedCalls?.length ?? 0) > 0,
+			content: {
+				estimatedCalls: filteredCalls,
+				situations,
+				uniqueSituations: stopPlaceSituations ?? [],
+			},
+			lastUpdated: stopPlaceFetchedAt,
+		}),
 	}
 }
 
 /**
- * Henter og slår sammen avgangsdata for flere tiles til én kombinert visning (CombinedTile).
+ * Fetches and merges departure data for several tiles into one combined view (CombinedTile).
  *
- * Resultatene fra alle tilene slås sammen, sorteres på tid og filtreres for passerte avganger,
- * mens situasjoner kombineres og dedupliseres på tvers av tilene.
+ * Results from all tiles are merged, sorted by time and filtered for past departures, while
+ * situations are combined and deduplicated across the tiles.
  *
- * @param combinedTile Listen med tiles som skal kombineres i én visning
- * @param isArrivals Om visningen gjelder ankomster (true) eller avganger (false)
- * @returns Samlet avgangs- og situasjonsdata for den kombinerte tilen
+ * @param combinedTile The tiles to combine into one view
+ * @param isArrivals Whether the view shows arrivals (true) or departures (false)
+ * @returns Combined departure and situation data for the combined tile, including its fetch state
  */
 export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean): TileData {
 	const { boardId } = useBoardContext()
@@ -389,12 +451,14 @@ export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean
 
 	const {
 		data: stopPlaceData,
+		fetchedAt: stopPlaceFetchedAt,
 		error: stopPlaceError,
 		isLoading: stopPlaceLoading,
 	} = useQueries(stopPlaceQueries, boardId)
 
 	const {
 		data: quaysData,
+		fetchedAt: quaysFetchedAt,
 		error: quaysError,
 		isLoading: quaysLoading,
 	} = useQueries(quayQueries, boardId)
@@ -457,33 +521,33 @@ export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean
 		.map((tile) => (tile.displayName ? { uuid: tile.uuid, customName: tile.displayName } : null))
 		.filter(isNotNullOrUndefined) as CustomName[]
 
-	const lastUpdated = useLastSuccessfulUpdate(
-		!!(stopPlaceError || quaysError),
-		!!(stopPlaceData?.length || quaysData?.length),
-		stopPlaceData,
-		quaysData,
-	)
+	const fetchedAtValues = [stopPlaceFetchedAt, quaysFetchedAt].filter(isNotNullOrUndefined)
+	const lastUpdated = fetchedAtValues.length ? Math.min(...fetchedAtValues) : undefined
 
 	return {
 		displayName: undefined,
-		estimatedCalls: departures,
-		situations: combinedSituations,
-		uniqueSituations: uniqueSituations ?? [],
-		currentSituationIndex,
-		isLoading: stopPlaceLoading || quaysLoading,
-		error: stopPlaceError || quaysError,
-		hasData: !!(stopPlaceData?.length || quaysData?.length),
-		hasReceivedDepartures: estimatedCalls.length > 0,
 		customNames,
-		lastUpdated,
+		currentSituationIndex,
+		fetchState: getTileFetchState({
+			isLoading: stopPlaceLoading || quaysLoading,
+			error: stopPlaceError || quaysError,
+			hasData: !!(stopPlaceData?.length || quaysData?.length),
+			hasReceivedDepartures: estimatedCalls.length > 0,
+			content: {
+				estimatedCalls: departures,
+				situations: combinedSituations,
+				uniqueSituations: uniqueSituations ?? [],
+			},
+			lastUpdated,
+		}),
 	}
 }
 
 /**
- * Typesikkert filter-predikat som fjerner null og undefined fra et array.
+ * Type-safe filter predicate that removes null and undefined from an array.
  *
- * @param value Verdien som sjekkes
- * @returns true hvis verdien verken er null eller undefined
+ * @param value The value to check
+ * @returns true if the value is neither null nor undefined
  */
 function isNotNullOrUndefined<T>(value: T | null | undefined): value is T {
 	return value !== null && value !== undefined
