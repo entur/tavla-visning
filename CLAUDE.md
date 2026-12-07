@@ -35,7 +35,7 @@ pnpm test:watch   # Run vitest in watch mode
 pnpm smoketest    # BrowserStack smoketest against a deployed URL (see README.md)
 ```
 
-CI (`pr-check.yml`) runs `pnpm lint`, so unformatted code, unsorted imports and lint errors all fail the PR. Pre-commit (husky + lint-staged) runs `biome check --write` on **staged files only** — it never touches files you haven't staged.
+CI (`pr-check.yml`) runs `pnpm lint`, so unformatted code, unsorted imports and error-level lint rules fail the PR. Warn-level rules (`noUnusedVariables`, `noUnusedImports`, `noUnusedFunctionParameters`, `useExhaustiveDependencies`, `noConsole`) are only printed — `biome check` exits 0 on warnings, same as in tavla — so don't rely on CI to catch them. Pre-commit (husky + lint-staged) runs `biome check --write` on **staged files only** — it never touches files you haven't staged.
 
 Scripts, lint-staged config and JS/TS lint rules mirror the `tavla` repo (`entur/tavla`, `tavla/biome.json` + `tavla/package.json`) — keep them in sync. Three deliberate differences: formatting stays tavla-visning's own (tabs, 100-char lines, vs. tavla's 4 spaces/80); the CSS linter is off, since the CSS carries Chrome 49 fallbacks (duplicate properties, `!important`, legacy syntax) that Biome's CSS rules flag; and generated GraphQL code is formatted rather than excluded — `codegen.ts` has an `afterAllFileWrite` hook running `biome format --write` on the files codegen writes (`src/graphql/index.ts`, `src/types/graphql-*.ts`), and an `overrides` entry in `biome.json` turns off the linter and import sorting for those files, so they're only formatted, never linted.
 
