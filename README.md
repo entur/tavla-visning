@@ -31,11 +31,12 @@ Tavla Visning er sanntids avgangstavler for kollektivtrafikk (Entur), optimalise
 | `pnpm dev`     | Start Vite-utviklingsserver (port 5173)    |
 | `pnpm build`   | TypeScript-sjekk + produksjonsbygg         |
 | `pnpm preview` | Forhåndsvis produksjonsbygget lokalt       |
-| `pnpm lint`    | Lint med Biome                             |
-| `pnpm format`  | Auto-formater med Biome (kjør før commit)  |
+| `pnpm lint`    | Biome: lint, formatering og import-rekkefølge (kjøres i CI) |
+| `pnpm fix`     | Auto-fiks formatering, imports og trygge lint-feil |
+| `pnpm format`  | Sjekk formatering med Biome (skriver ikke) |
 | `pnpm codegen` | Regenerer GraphQL-typer fra schema         |
 
-Formatering håndheves automatisk via husky + lint-staged ved commit.
+Formatering håndheves automatisk via husky + lint-staged ved commit (kun på stagede filer), og `pnpm lint` kjøres i CI.
 
 ## 🧪 Smoketest
 

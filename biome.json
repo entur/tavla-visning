@@ -24,5 +24,51 @@
 		"linter": {
 			"enabled": false
 		}
-	}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"correctness": {
+				"noUnusedVariables": "warn",
+				"noUnusedImports": "warn",
+				"noUnusedFunctionParameters": "warn",
+				"useExhaustiveDependencies": "warn",
+				"useHookAtTopLevel": "error"
+			},
+			"suspicious": {
+				"noConsole": "warn"
+			},
+			"style": {
+				"noUnusedTemplateLiteral": "off",
+				"useTemplate": "off"
+			},
+			"performance": {
+				"noBarrelFile": "error"
+			}
+		}
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/graphql/index.ts",
+				"src/types/graphql-operations.ts",
+				"src/types/graphql-schema.ts"
+			],
+			"linter": {
+				"enabled": false
+			},
+			"assist": {
+				"enabled": false
+			}
+		}
+	]
 }

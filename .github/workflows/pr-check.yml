@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run lint check
+      - name: Run Biome check (lint, format, imports)
         run: pnpm lint
 
       - name: Run tests

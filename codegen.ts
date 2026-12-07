@@ -4,7 +4,7 @@ const config: CodegenConfig = {
 	overwrite: true,
 	schema: './graphql-tools/schema.json',
 	documents: 'src/**/*.graphql',
-	hooks: { afterAllFileWrite: ['pnpm exec biome format --write ./src'] },
+	hooks: { afterAllFileWrite: ['biome format --write'] },
 	config: {
 		typesPrefix: 'T',
 		documentMode: 'string',
