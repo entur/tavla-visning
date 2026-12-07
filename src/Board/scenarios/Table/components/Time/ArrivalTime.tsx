@@ -1,11 +1,11 @@
 import { nanoid } from 'nanoid'
+import { useBoardContext } from '@/Board/context'
+import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
+import { getColumnLabel } from '@/Shared/utils/translations'
+import { DeparturesContext } from '../../contexts'
 import { TableCell } from '../TableCell'
 import { TableColumn } from '../TableColumn'
 import { FormattedTime } from './components/FormattedTime'
-import { useBoardContext } from '@/Board/context'
-import { DeparturesContext } from '../../contexts'
-import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
-import { getColumnLabel } from '@/Shared/utils/translations'
 
 function ArrivalTime() {
 	const departures = useNonNullContext(DeparturesContext)

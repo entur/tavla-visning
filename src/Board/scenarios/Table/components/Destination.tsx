@@ -1,12 +1,12 @@
 import { nanoid } from 'nanoid'
-import { DeparturesContext } from '../contexts'
-import { TableCell } from './TableCell'
-import { TableColumn } from './TableColumn'
 import { useBoardContext } from '@/Board/context'
+import type { CustomName, TDepartureWithTileUuid } from '@/Board/hooks/useTileData'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import { getColumnLabel } from '@/Shared/utils/translations'
 import { isNotNullOrUndefined } from '@/Shared/utils/typeguards'
-import type { CustomName, TDepartureWithTileUuid } from '@/Board/hooks/useTileData'
+import { DeparturesContext } from '../contexts'
+import { TableCell } from './TableCell'
+import { TableColumn } from './TableColumn'
 
 function Destination() {
 	const departures = useNonNullContext(DeparturesContext)

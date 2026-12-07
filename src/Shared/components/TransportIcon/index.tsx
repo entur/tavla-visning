@@ -1,6 +1,7 @@
 /** biome-ignore-all lint/a11y/noSvgWithoutTitle: <coming later> */
-import type { TTransportMode, TTransportSubmode } from '@/types/graphql-schema'
+
 import type { SVGProps } from 'react'
+import type { TTransportMode, TTransportSubmode } from '@/types/graphql-schema'
 
 function TransportIcon({
 	transportMode,
