@@ -121,6 +121,7 @@ export function useGetBoard(boardId: string): UseGetBoardReturn {
 				reportSuccess(boardId, 'fetch_board')
 				dispatch({ type: 'SUCCESS', board: data.board, folderLogo: data.folderLogo })
 			} catch (err) {
+				// biome-ignore lint/suspicious/noConsole: kept alongside reportError for local debugging
 				console.error('useGetBoard: Failed to fetch board', err)
 
 				const error = err instanceof Error ? err : new Error('Unknown error')

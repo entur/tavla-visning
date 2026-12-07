@@ -2,11 +2,12 @@ import 'core-js/stable'
 import 'regenerator-runtime/runtime'
 import 'abortcontroller-polyfill/dist/abortcontroller-polyfill-only'
 import 'whatwg-fetch'
-import { StrictMode, Suspense, lazy } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 
 const BoardPage = lazy(() => import('./Page'))
 const StopPage = lazy(() => import('./StopPage'))
+
 import './Shared/styles/fonts.css'
 import './Shared/styles/imports.css'
 import './styles/globals.css'

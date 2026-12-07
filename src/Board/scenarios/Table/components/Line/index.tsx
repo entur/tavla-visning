@@ -1,12 +1,12 @@
 import { nanoid } from 'nanoid'
-import { TableCell } from '../TableCell'
-import { TableColumn } from '../TableColumn'
 import { useBoardContext } from '@/Board/context'
 import { TravelTag } from '@/Shared/components/TravelTag'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import { getAirPublicCode } from '@/Shared/utils/publicCode'
 import { getColumnLabel } from '@/Shared/utils/translations'
 import { DeparturesContext } from '../../contexts'
+import { TableCell } from '../TableCell'
+import { TableColumn } from '../TableColumn'
 
 function Line() {
 	const departures = useNonNullContext(DeparturesContext)

@@ -1,4 +1,5 @@
-import { transportModes, transportModesTransparent, dataColors } from './src/utils/colors'
+import { dataColors, transportModes, transportModesTransparent } from './src/utils/colors'
+
 module.exports = {
 	content: [
 		'./app/**/*.{js,ts,jsx,tsx,mdx}',

@@ -212,9 +212,11 @@ function sendHeartbeat(
 				if (time !== null) applyServerTime(time, sentAtMs)
 			})
 			.catch((error) => {
+				// biome-ignore lint/suspicious/noConsole: kept since this is currently the only supported logging for heartbeat failures
 				console.error('Failed to send heartbeat for board:', boardId, 'tab:', tabId, error)
 			})
 	} catch (error) {
+		// biome-ignore lint/suspicious/noConsole: kept since this is currently the only supported logging for heartbeat failures
 		console.error('Failed to send heartbeat for board:', boardId, 'tab:', tabId, error)
 	}
 }

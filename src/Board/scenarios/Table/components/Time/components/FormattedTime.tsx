@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { useBoardContext } from '@/Board/context'
-import { getDate, getRelativeTimeString, isDateStringToday } from '@/Shared/utils/time'
 import { HasFetchErrorContext } from '@/Board/scenarios/Table/contexts'
+import { getDate, getRelativeTimeString, isDateStringToday } from '@/Shared/utils/time'
 
 function FormattedTime({
 	time,
