@@ -9,6 +9,7 @@ export type LogCode =
 	| 'fetch_board'
 	| 'showing_cached_data'
 	| 'error_screen_cache_expired'
+	| 'error_screen_no_data'
 export type ReportLevel = 'error' | 'warning' | 'info'
 
 const BOARD_ID_PATTERN = /^[a-zA-Z0-9]{20}$/

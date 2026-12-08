@@ -79,19 +79,28 @@ export function BoardTile({
 	const status = fetchState.status
 
 	useEffect(() => {
-		if (status === 'stale') {
-			reportWarning(
-				boardId ?? '',
-				'showing_cached_data',
-				'Fetch failed, showing cached departures/arrivals that have not expired.',
-			)
-		}
-		if (status === 'expired') {
-			reportError(
-				boardId ?? '',
-				'error_screen_cache_expired',
-				'Showing error screen, all cached departures/arrivals have expired.',
-			)
+		switch (status) {
+			case 'stale':
+				reportWarning(
+					boardId ?? '',
+					'showing_cached_data',
+					'Fetch failed, showing cached departures/arrivals that have not expired.',
+				)
+				break
+			case 'expired':
+				reportError(
+					boardId ?? '',
+					'error_screen_cache_expired',
+					'Showing error screen, all cached departures/arrivals have expired.',
+				)
+				break
+			case 'failed':
+				reportError(
+					boardId ?? '',
+					'error_screen_no_data',
+					'Showing error screen, no departures/arrivals have been fetched yet.',
+				)
+				break
 		}
 	}, [status, boardId])
 
