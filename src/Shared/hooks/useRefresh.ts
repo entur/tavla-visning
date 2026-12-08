@@ -15,6 +15,7 @@ function useRefresh(initialBoard: BoardDB | null, backend_url: string) {
 		try {
 			const res = await fetch(`${backend_url}/subscribe/${initialBoard.id}`)
 			if (!res.ok) {
+				// biome-ignore lint/suspicious/noConsole: kept since this is currently the only supported logging for subscribe failures
 				console.error('Failed to subscribe for board updates')
 				return delay(subscribe, 10000)
 			}
@@ -35,6 +36,7 @@ function useRefresh(initialBoard: BoardDB | null, backend_url: string) {
 				}
 			}
 		} catch (error) {
+			// biome-ignore lint/suspicious/noConsole: kept since this is currently the only supported logging for subscribe failures
 			console.error('Error while subscribing for board updates', error)
 			delay(subscribe, 10000)
 		}

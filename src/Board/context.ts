@@ -1,5 +1,5 @@
-import type { BoardLanguage } from '@/Shared/types/db-types/boards'
 import { createContext, useContext } from 'react'
+import type { BoardLanguage } from '@/Shared/types/db-types/boards'
 
 type BoardContextValue = {
 	boardId: string | undefined

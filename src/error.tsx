@@ -1,7 +1,7 @@
 import { Button } from '@entur/button'
+import { Loader } from '@entur/loader'
 import { Heading3 } from '@entur/typography'
 import BeaverIllustration from './Shared/assets/illustrations/BeaverIllustration.png'
-import { Loader } from '@entur/loader'
 import type { BoardDB } from './Shared/types/db-types/boards'
 
 interface BoardStatusProps {
