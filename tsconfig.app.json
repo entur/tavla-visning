@@ -25,7 +25,6 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@src/*": ["./src/*"],
       "@shared/*": ["./src/Shared/*"],
       "@board/*": ["./src/Board/*"],
       "@components/*": ["./src/Shared/components/*"],

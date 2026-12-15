@@ -9,7 +9,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@': path.resolve(__dirname, './src'),
-			'@src': path.resolve(__dirname, './src'),
 			'@shared': path.resolve(__dirname, './src/Shared'),
 			'@board': path.resolve(__dirname, './src/Board'),
 			'@components': path.resolve(__dirname, './src/Shared/components'),

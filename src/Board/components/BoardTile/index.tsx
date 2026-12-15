@@ -1,7 +1,6 @@
 import { DataFetchingFailed } from '@board/components/DataFetchingFailed'
 import { TableHeader } from '@board/scenarios/Table/components/TableHeader'
 import { Loader } from '@entur/loader'
-import { Tile, type TileVariants } from '@src/Shared/components/Tile'
 import { type ReactNode, useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import type { CustomName, TileFetchState } from '@/Board/hooks/useTileData'
@@ -10,6 +9,7 @@ import { ExpandedNextDeparture } from '@/Board/scenarios/Table/components/Expand
 import { StopPlaceQuayDeviation } from '@/Board/scenarios/Table/components/StopPlaceDeviation'
 import { TileSituations } from '@/Board/scenarios/Table/components/TileSituations'
 import { HasFetchErrorContext } from '@/Board/scenarios/Table/contexts'
+import { Tile, type TileVariants } from '@/Shared/components/Tile'
 import type {
 	BoardDrivingDistanceDB,
 	BoardWalkingDistanceDB,
