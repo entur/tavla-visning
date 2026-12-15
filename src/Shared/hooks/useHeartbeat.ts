@@ -1,11 +1,12 @@
 /** biome-ignore-all lint/style/noNonNullAssertion: <Need backwards compatibility> */
 /** biome-ignore-all lint/complexity/useOptionalChain: <Need backwards compatibility> */
+
+import { hasPreviewQueryParam } from '@utils/queryParam'
 import { useEffect, useRef } from 'react'
 import { isPreviewBoardId } from '@/Shared/hooks/useGetBoard'
+import type { BoardDB } from '@/Shared/types/db-types/boards'
 import { isHeartbeatDisabled } from '@/Shared/utils/disableHeartbeat'
 import { applyServerTime } from '@/Shared/utils/serverTime'
-import type { BoardDB } from '../types/db-types/boards'
-import { hasPreviewQueryParam } from '../utils/queryParam'
 
 const HEARTBEAT_INTERVAL_MS = 60000
 

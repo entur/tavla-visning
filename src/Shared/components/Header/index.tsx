@@ -1,9 +1,9 @@
+import TavlaLogoBlue from '@assets/logos/Tavla-blue.svg'
+import TavlaLogoWhite from '@assets/logos/Tavla-white.svg'
+import { Clock } from '@components/Clock'
 import type { BoardLanguage, BoardTheme } from '@/Shared/types/db-types/boards'
 import type { FolderLogo } from '@/Shared/types/db-types/folders'
 import { getUiLabel } from '@/Shared/utils/translations'
-import TavlaLogoBlue from '../../assets/logos/Tavla-blue.svg'
-import TavlaLogoWhite from '../../assets/logos/Tavla-white.svg'
-import { Clock } from '../Clock'
 
 type Props = {
 	theme?: BoardTheme

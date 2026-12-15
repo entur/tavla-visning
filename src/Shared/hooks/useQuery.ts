@@ -1,9 +1,9 @@
+import type { TEndpointNames } from '@assets/env'
 import { reportError, reportSuccess } from '@shared/utils/report'
 import { getServerNow } from '@shared/utils/serverTime'
 import useSWR from 'swr'
 import type { TypedDocumentString } from '@/graphql'
 import { fetcher } from '@/graphql/utils'
-import type { TEndpointNames } from '../assets/env'
 
 type Timestamped<Data> = { result: Data; fetchedAt: number }
 

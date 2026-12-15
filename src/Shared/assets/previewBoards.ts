@@ -1,4 +1,4 @@
-import type { BoardDB } from '../types/db-types/boards'
+import type { BoardDB } from '@/Shared/types/db-types/boards'
 
 export const PREVIEW_BOARDS: BoardDB[] = [
 	{

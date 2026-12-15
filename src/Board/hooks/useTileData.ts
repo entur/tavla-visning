@@ -1,3 +1,9 @@
+import {
+	combineSituations,
+	getAccumulatedTileSituations,
+	type TileSituation,
+} from '@board/scenarios/Board/utils'
+import { useCycler } from '@board/scenarios/Table/useCycler'
 import { useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import { GetQuayQuery, StopPlaceQuery } from '@/graphql'
@@ -7,12 +13,6 @@ import type { FilterQuayDB, TileDB } from '@/Shared/types/db-types/boards'
 import { getPlatformLabel } from '@/Shared/utils/translations'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 import type { TEstimatedCallFilterInput, TTransportMode } from '@/types/graphql-schema'
-import {
-	combineSituations,
-	getAccumulatedTileSituations,
-	type TileSituation,
-} from '../scenarios/Board/utils'
-import { useCycler } from '../scenarios/Table/useCycler'
 
 export type TDepartureWithTileUuid = TDepartureFragment & { tileUuid?: string }
 export type TSituationWithOrigin = TSituationFragment & { origin?: string }

@@ -1,3 +1,4 @@
+import { DataFetchingFailed } from '@board/components/DataFetchingFailed'
 import { TableHeader } from '@board/scenarios/Table/components/TableHeader'
 import { Loader } from '@entur/loader'
 import { Tile, type TileVariants } from '@src/Shared/components/Tile'
@@ -17,7 +18,6 @@ import type {
 } from '@/Shared/types/db-types/boards'
 import { reportError, reportWarning } from '@/Shared/utils/report'
 import { getUiLabel } from '@/Shared/utils/translations'
-import { DataFetchingFailed } from '../DataFetchingFailed'
 
 interface BaseTileProps {
 	fetchState: TileFetchState

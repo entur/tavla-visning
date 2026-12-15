@@ -1,3 +1,4 @@
+import { CombinedTile } from '@board/scenarios/CombinedTile'
 import { SingleTile } from '@board/scenarios/SingleTile'
 import { Tile } from '@components/Tile'
 import { ValidationInfoFilledIcon } from '@entur/icons'
@@ -9,7 +10,6 @@ import { BoardLayout } from '@/Board/scenarios/Board/components/BoardLayout'
 import { useServerNow } from '@/Shared/hooks/useServerNow'
 import type { BoardDB } from '@/Shared/types/db-types/boards'
 import { getUiLabel } from '@/Shared/utils/translations'
-import { CombinedTile } from '../CombinedTile'
 import { getFontScale } from './utils'
 
 const CACHE_INFO_MESSAGE_THRESHOLD_MINUTES = 2

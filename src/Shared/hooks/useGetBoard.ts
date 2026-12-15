@@ -1,8 +1,8 @@
+import { BOARD_API_URL } from '@assets/env'
+import { PREVIEW_BOARDS } from '@assets/previewBoards'
 import { reportError, reportSuccess } from '@shared/utils/report'
 import { useEffect, useReducer } from 'react'
-import { BOARD_API_URL } from '../assets/env'
-import { PREVIEW_BOARDS } from '../assets/previewBoards'
-import type { BoardDB } from '../types/db-types/boards'
+import type { BoardDB } from '@/Shared/types/db-types/boards'
 
 export interface BoardApiResponse {
 	board: BoardDB

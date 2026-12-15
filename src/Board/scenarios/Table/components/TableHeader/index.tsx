@@ -1,5 +1,5 @@
+import { DistanceInfo } from '@board/scenarios/Table/components/DistanceInfo'
 import type { BoardDrivingDistanceDB, BoardWalkingDistanceDB } from '@/Shared/types/db-types/boards'
-import { DistanceInfo } from '../DistanceInfo'
 
 function TableHeader({
 	heading,

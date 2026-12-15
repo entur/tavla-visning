@@ -1,3 +1,4 @@
+import type { DeviationType } from '@board/scenarios/Board/utils'
 import {
 	ValidationErrorFilledIcon,
 	ValidationExclamationCircleFilledIcon,
@@ -5,7 +6,6 @@ import {
 } from '@entur/icons'
 import { useBoardContext } from '@/Board/context'
 import { getUiLabel } from '@/Shared/utils/translations'
-import type { DeviationType } from '../../Board/utils'
 
 type DeviationIconProps = {
 	deviationType: DeviationType

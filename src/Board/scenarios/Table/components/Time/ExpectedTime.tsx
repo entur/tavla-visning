@@ -1,10 +1,10 @@
+import { TableCell } from '@board/scenarios/Table/components/TableCell'
+import { TableColumn } from '@board/scenarios/Table/components/TableColumn'
 import { nanoid } from 'nanoid'
 import { useBoardContext } from '@/Board/context'
 import { DeparturesContext } from '@/Board/scenarios/Table/contexts'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import { getColumnLabel } from '@/Shared/utils/translations'
-import { TableCell } from '../TableCell'
-import { TableColumn } from '../TableColumn'
 import { Time } from './Time'
 
 function ExpectedTime() {
