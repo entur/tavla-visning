@@ -171,7 +171,7 @@ everything in one place.
 
 ## Path Aliases
 
-Always use aliases for cross-module imports — never relative paths. Aliases are defined in `tsconfig.app.json` and mirrored in `vite.config.ts` / `vitest.config.ts`:
+Always use aliases for cross-module imports — never relative paths with `../`/`../../`; a same-folder `./` import is fine. Aliases are defined in `tsconfig.app.json` and mirrored in `vite.config.ts` / `vitest.config.ts`:
 
 ```
 @/          → src/
