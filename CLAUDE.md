@@ -175,18 +175,20 @@ Always use aliases for cross-module imports — never relative paths. Aliases ar
 
 ```
 @/          → src/
-@src/       → src/        (duplicate of @/; only one current import uses it)
 @shared/    → src/Shared/
 @board/     → src/Board/
 @components/ → src/Shared/components/
 @hooks/     → src/Shared/hooks/
 @utils/     → src/Shared/utils/
-@types/     → src/Shared/types/
 @styles/    → src/styles/
 @assets/    → src/Shared/assets/
 ```
 
-There is no dedicated `@graphql` alias for app code — GraphQL fragments/queries live at top-level `src/graphql/` and are imported via `@/graphql` (see **GraphQL** below). `vite.config.ts` does define a `@graphql` → `src/Shared/graphql/` alias, but that directory doesn't exist and nothing imports through it — treat it as stale rather than a real convention.
+There is no dedicated `@types` alias — `@types/*` used to point at `src/Shared/types/*`, but TypeScript treats the literal path-alias name `@types` specially (it collides with the `node_modules/@types/*` convention for ambient type packages), so any import through it failed with `TS6137: Cannot import type declaration files`. Nothing used it, and it was removed; import `src/Shared/types/*` content via `@/Shared/types/*` instead (or `@shared/types/*`).
+
+There is no dedicated `@graphql` alias for app code either — GraphQL fragments/queries live at top-level `src/graphql/` and are imported via `@/graphql` (see **GraphQL** below). A stale `@graphql` → `src/Shared/graphql/` alias used to exist in `vite.config.ts`, pointing at a directory that doesn't exist; it was unused and has been removed.
+
+There is also no `@src` alias — it was a duplicate of `@/` and has been removed.
 
 ## Code Style
 

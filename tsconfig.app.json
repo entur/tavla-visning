@@ -30,7 +30,6 @@
       "@components/*": ["./src/Shared/components/*"],
       "@hooks/*": ["./src/Shared/hooks/*"],
       "@utils/*": ["./src/Shared/utils/*"],
-      "@types/*": ["./src/Shared/types/*"],
       "@styles/*": ["./src/styles/*"],
       "@assets/*": ["./src/Shared/assets/*"],
       "*": ["./*"]

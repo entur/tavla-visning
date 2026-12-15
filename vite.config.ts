@@ -35,7 +35,6 @@ export default defineConfig({
 			'@components': path.resolve(__dirname, './src/Shared/components'),
 			'@hooks': path.resolve(__dirname, './src/Shared/hooks'),
 			'@utils': path.resolve(__dirname, './src/Shared/utils'),
-			'@types': path.resolve(__dirname, './src/Shared/types'),
 			'@styles': path.resolve(__dirname, './src/styles'),
 			'@assets': path.resolve(__dirname, './src/Shared/assets'),
 		},
