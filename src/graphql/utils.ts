@@ -1,4 +1,4 @@
-import { CLIENT_NAME, GRAPHQL_ENDPOINTS, type TEndpointNames } from '@/Shared/assets/env'
+import { CLIENT_NAME, type EndpointNames, GRAPHQL_ENDPOINTS } from '@/Shared/assets/env'
 import { getServerNow } from '@/Shared/utils/serverTime'
 import { addMinutesToDate, formatDateToISO } from '@/Shared/utils/time'
 import type { TypedDocumentString } from './index'
@@ -26,7 +26,7 @@ async function fetchWithTimeout(
 export async function fetcher<Data, Variables>([query, variables, endpointName, offset]: [
 	TypedDocumentString<Data, Variables>,
 	Variables,
-	TEndpointNames,
+	EndpointNames,
 	number,
 ]) {
 	const startTime = formatDateToISO(addMinutesToDate(new Date(getServerNow()), offset))
@@ -48,17 +48,17 @@ export async function fetcher<Data, Variables>([query, variables, endpointName, 
 		})
 }
 
-type TFetchQueryOptions = {
-	endpoint: TEndpointNames
+type FetchQueryOptions = {
+	endpoint: EndpointNames
 	offset?: number
 }
 
 export async function fetchQuery<Data, Variables>(
 	query: TypedDocumentString<Data, Variables>,
 	variables: Variables,
-	options?: Partial<TFetchQueryOptions>,
+	options?: Partial<FetchQueryOptions>,
 ) {
-	const mergedOptions: TFetchQueryOptions = {
+	const mergedOptions: FetchQueryOptions = {
 		endpoint: 'journey-planner',
 		...options,
 	}

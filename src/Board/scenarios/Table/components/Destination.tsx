@@ -1,7 +1,7 @@
 import { DeparturesContext } from '@board/scenarios/Table/contexts'
 import { nanoid } from 'nanoid'
 import { useBoardContext } from '@/Board/context'
-import type { CustomName, TDepartureWithTileUuid } from '@/Board/hooks/useTileData'
+import type { CustomName, DepartureWithTileUuid } from '@/Board/hooks/useTileData'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import { getColumnLabel } from '@/Shared/utils/translations'
 import { isNotNullOrUndefined } from '@/Shared/utils/typeguards'
@@ -42,7 +42,7 @@ function Name({ customNames }: { customNames?: CustomName[] }) {
 		<div className="grow overflow-hidden">
 			<TableColumn title={getColumnLabel('stopPlace', language)}>
 				{departures.map((departure) => {
-					const tileUuid = (departure as TDepartureWithTileUuid).tileUuid
+					const tileUuid = (departure as DepartureWithTileUuid).tileUuid
 					const customName = customNames?.find((cn) => cn.uuid === tileUuid)?.customName
 
 					return (

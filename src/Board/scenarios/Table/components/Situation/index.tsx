@@ -1,6 +1,6 @@
 import { PageNavigationIcon } from '@entur/icons'
 import { useBoardContext } from '@/Board/context'
-import type { TSituationWithOrigin } from '@/Board/hooks/useTileData'
+import type { SituationWithOrigin } from '@/Board/hooks/useTileData'
 
 const getShortOrigin = (origin?: string) => {
 	if (!origin?.includes(', ')) {
@@ -36,7 +36,7 @@ const getShortOrigin = (origin?: string) => {
 function TitleSituation({
 	situation,
 }: {
-	situation: TSituationWithOrigin | undefined
+	situation: SituationWithOrigin | undefined
 	origin?: string
 }) {
 	const { language } = useBoardContext()

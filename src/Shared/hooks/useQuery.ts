@@ -1,4 +1,4 @@
-import type { TEndpointNames } from '@assets/env'
+import type { EndpointNames } from '@assets/env'
 import { reportError, reportSuccess } from '@shared/utils/report'
 import { getServerNow } from '@shared/utils/serverTime'
 import useSWR from 'swr'
@@ -7,9 +7,9 @@ import { fetcher } from '@/graphql/utils'
 
 type Timestamped<Data> = { result: Data; fetchedAt: number }
 
-export type TUseQueryOptions = {
+export type UseQueryOptions = {
 	poll: boolean
-	endpoint: TEndpointNames
+	endpoint: EndpointNames
 	offset?: number
 	enabled?: boolean
 	boardId?: string
@@ -18,9 +18,9 @@ export type TUseQueryOptions = {
 export function useQuery<Data, Variables>(
 	query: TypedDocumentString<Data, Variables>,
 	variables: Variables,
-	options?: Partial<TUseQueryOptions>,
+	options?: Partial<UseQueryOptions>,
 ) {
-	const mergedOptions: TUseQueryOptions = {
+	const mergedOptions: UseQueryOptions = {
 		poll: false,
 		endpoint: 'journey-planner',
 		enabled: true,
@@ -28,7 +28,7 @@ export function useQuery<Data, Variables>(
 	}
 
 	const shouldFetch = mergedOptions.enabled !== false
-	const key: [TypedDocumentString<Data, Variables>, Variables, TEndpointNames, number] = [
+	const key: [TypedDocumentString<Data, Variables>, Variables, EndpointNames, number] = [
 		query,
 		variables,
 		mergedOptions.endpoint,
@@ -63,14 +63,14 @@ export function useQuery<Data, Variables>(
 
 	return { data: data?.result, fetchedAt: data?.fetchedAt, error, isLoading }
 }
-export type TQuery<Data, Variables> = {
+export type Query<Data, Variables> = {
 	query: TypedDocumentString<Data, Variables>
 	variables: Variables
-	options?: Partial<TUseQueryOptions>
+	options?: Partial<UseQueryOptions>
 }
 
 export function useQueries<Data, Variables>(
-	queries: Array<TQuery<Data, Variables>>,
+	queries: Array<Query<Data, Variables>>,
 	boardId?: string,
 ) {
 	const swrOptions = {

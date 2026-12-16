@@ -1,4 +1,4 @@
-import type { TSituationWithOrigin } from '@/Board/hooks/useTileData'
+import type { SituationWithOrigin } from '@/Board/hooks/useTileData'
 
 import type { BoardFontSize } from '@/Shared/types/db-types/boards'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
@@ -50,8 +50,8 @@ export function removeStopPlaceSituations(
  * @param situations - An array of `TSituationFragment` objects to be combined.
  * @returns An array of combined `TSituationFragment` objects with unique `id`s.
  */
-export function combineSituations(situations: TSituationWithOrigin[]) {
-	const situationById: { [id: string]: TSituationWithOrigin } = {}
+export function combineSituations(situations: SituationWithOrigin[]) {
+	const situationById: { [id: string]: SituationWithOrigin } = {}
 
 	situations.forEach((situation) => {
 		const id = situation.id
@@ -73,7 +73,7 @@ export function combineSituations(situations: TSituationWithOrigin[]) {
 type TileSituationMap = Map<
 	string,
 	{
-		situation: TSituationWithOrigin
+		situation: SituationWithOrigin
 		cancellation: boolean
 		publicCodeSet: Set<string>
 		transportModeSet: Set<TTransportMode>
@@ -81,7 +81,7 @@ type TileSituationMap = Map<
 >
 
 export type TileSituation = {
-	situation: TSituationWithOrigin
+	situation: SituationWithOrigin
 	cancellation: boolean
 	publicCodeList: string[]
 	transportModeList: TTransportMode[]

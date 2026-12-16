@@ -14,8 +14,8 @@ import { getPlatformLabel } from '@/Shared/utils/translations'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 import type { TEstimatedCallFilterInput, TTransportMode } from '@/types/graphql-schema'
 
-export type TDepartureWithTileUuid = TDepartureFragment & { tileUuid?: string }
-export type TSituationWithOrigin = TSituationFragment & { origin?: string }
+export type DepartureWithTileUuid = TDepartureFragment & { tileUuid?: string }
+export type SituationWithOrigin = TSituationFragment & { origin?: string }
 
 export type CustomName = {
 	uuid: string
@@ -362,7 +362,7 @@ export function useStopPlaceTileData(
 		language,
 	)
 
-	const selectedQuaysSituations: TSituationWithOrigin[] = relevantQuays.flatMap((quay) =>
+	const selectedQuaysSituations: SituationWithOrigin[] = relevantQuays.flatMap((quay) =>
 		quay.situations.map((situation) => ({
 			...situation,
 			origin: quay.publicCode ? `${platformLabel} ${quay.publicCode}` : undefined,
@@ -491,7 +491,7 @@ export function useCombinedTileData(combinedTile: TileDB[], isArrivals?: boolean
 		isArrivals,
 	)
 
-	const situations: TSituationWithOrigin[] = [
+	const situations: SituationWithOrigin[] = [
 		...(stopPlaceData?.flatMap((data) => {
 			const origin = data?.stopPlace?.name ?? ''
 			const situations = data?.stopPlace?.situations ?? []

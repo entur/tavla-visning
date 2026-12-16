@@ -1,16 +1,11 @@
 import { HomeIcon, MapPinIcon } from '@entur/icons'
 import type { BoardLanguage } from '@/Shared/types/db-types/boards'
+import type { TLinesFragment } from '@/types/graphql-operations'
 import type { TTransportMode } from '@/types/graphql-schema'
 
-export type TLineFragment = {
-	__typename?: 'Line'
-	id: string
-	publicCode: string | null
-	name: string | null
-	transportMode: TTransportMode | null
-}
+export type LineFragment = TLinesFragment['lines'][number]
 
-export function sortLineByPublicCode(a: TLineFragment, b: TLineFragment) {
+export function sortLineByPublicCode(a: LineFragment, b: LineFragment) {
 	if (!a?.publicCode || !b?.publicCode) return 1
 
 	const containsLetters = /[a-zæøåA-ZÆØÅ]/
@@ -80,7 +75,7 @@ export function transportModeNames(
 	}
 }
 
-export type TCategory =
+export type StopPlaceCategory =
 	| 'onstreetBus'
 	| 'onstreetTram'
 	| 'airport'
@@ -97,7 +92,7 @@ export type TCategory =
 	| 'poi'
 	| 'vegadresse'
 
-export function categoryToTransportmode(category: TCategory): TTransportMode {
+export function categoryToTransportmode(category: StopPlaceCategory): TTransportMode {
 	switch (category) {
 		case 'onstreetBus':
 		case 'busStation':
@@ -123,7 +118,7 @@ export function categoryToTransportmode(category: TCategory): TTransportMode {
 	}
 }
 
-export function getVenueIcon(category: TCategory) {
+export function getVenueIcon(category: StopPlaceCategory) {
 	switch (category) {
 		case 'vegadresse':
 			return HomeIcon
