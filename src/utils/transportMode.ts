@@ -80,7 +80,7 @@ export function transportModeNames(
 	}
 }
 
-export type TCategory =
+export type StopPlaceCategory =
 	| 'onstreetBus'
 	| 'onstreetTram'
 	| 'airport'
@@ -97,7 +97,7 @@ export type TCategory =
 	| 'poi'
 	| 'vegadresse'
 
-export function categoryToTransportmode(category: TCategory): TTransportMode {
+export function categoryToTransportmode(category: StopPlaceCategory): TTransportMode {
 	switch (category) {
 		case 'onstreetBus':
 		case 'busStation':
@@ -123,7 +123,7 @@ export function categoryToTransportmode(category: TCategory): TTransportMode {
 	}
 }
 
-export function getVenueIcon(category: TCategory) {
+export function getVenueIcon(category: StopPlaceCategory) {
 	switch (category) {
 		case 'vegadresse':
 			return HomeIcon
