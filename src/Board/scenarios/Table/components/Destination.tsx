@@ -1,10 +1,10 @@
+import { DeparturesContext } from '@board/scenarios/Table/contexts'
 import { nanoid } from 'nanoid'
 import { useBoardContext } from '@/Board/context'
 import type { CustomName, TDepartureWithTileUuid } from '@/Board/hooks/useTileData'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import { getColumnLabel } from '@/Shared/utils/translations'
 import { isNotNullOrUndefined } from '@/Shared/utils/typeguards'
-import { DeparturesContext } from '../contexts'
 import { TableCell } from './TableCell'
 import { TableColumn } from './TableColumn'
 

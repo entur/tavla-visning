@@ -1,7 +1,7 @@
+import { TitleSituation } from '@board/scenarios/Table/components/Situation'
+import { useCycler } from '@board/scenarios/Table/useCycler'
 import { getServerNow } from '@/Shared/utils/serverTime'
 import type { TSituationFragment } from '@/types/graphql-operations'
-import { useCycler } from '../../useCycler'
-import { TitleSituation } from '../Situation'
 
 const timerInMilliseconds = 10000
 

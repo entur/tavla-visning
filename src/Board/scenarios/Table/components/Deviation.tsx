@@ -1,3 +1,4 @@
+import { DeparturesContext } from '@board/scenarios/Table/contexts'
 import { nanoid } from 'nanoid'
 import {
 	type DeviationType,
@@ -6,7 +7,6 @@ import {
 } from '@/Board/scenarios/Board/utils'
 import { useNonNullContext } from '@/Shared/hooks/useNonNullContext'
 import type { TSituationFragment } from '@/types/graphql-operations'
-import { DeparturesContext } from '../contexts'
 import { DeviationIcon } from './DeviationIcon'
 import { TableCell } from './TableCell'
 import { TableColumn } from './TableColumn'

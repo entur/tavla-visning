@@ -1,7 +1,7 @@
+import EnturLogoBlue from '@assets/logos/Tavla-blue.svg'
+import EnturLogoWhite from '@assets/logos/Tavla-white.svg'
 import { getFontScale } from '@/Board/scenarios/Board/utils'
 import type { BoardDB, BoardTheme } from '@/Shared/types/db-types/boards'
-import EnturLogoBlue from '../../assets/logos/Tavla-blue.svg'
-import EnturLogoWhite from '../../assets/logos/Tavla-white.svg'
 
 function InfoMessage({ board, showEnturLogo }: { board: BoardDB; showEnturLogo: boolean }) {
 	if (!showEnturLogo && !board.footer?.footer) return null

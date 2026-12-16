@@ -41,7 +41,13 @@
 			},
 			"style": {
 				"noUnusedTemplateLiteral": "off",
-				"useTemplate": "off"
+				"useTemplate": "off",
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"patterns": [{ "group": ["../**"] }]
+					}
+				}
 			},
 			"performance": {
 				"noBarrelFile": "error"

@@ -6,15 +6,6 @@
   ],
   "compilerOptions": {
     "paths": {
-      "Admin/*": ["./src/Admin/*"],
-      "Board/*": ["./src/Board/*"],
-      "components/*": ["./src/Shared/components/*"],
-      "utils/*": ["./src/Shared/utils/*"],
-      "types/*": ["./src/Shared/types/*"],
-      "styles/*": ["./src/Shared/styles/*"],
-      "assets/*": ["./src/Shared/assets/*"],
-      "graphql/*": ["./src/Shared/graphql/*"],
-      "hooks/*": ["./src/Shared/hooks/*"],
       "src/*": ["./src/*"]
     }
   }

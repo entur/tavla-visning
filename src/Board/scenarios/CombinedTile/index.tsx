@@ -3,6 +3,7 @@ import {
 	DEFAULT_COMBINED_COLUMNS_ARRIVALS,
 	DEFAULT_COMBINED_COLUMNS_DEPARTURES,
 } from '@board/components/BoardTile'
+import { CombinedTileDeviation } from '@board/scenarios/Table/components/StopPlaceDeviation'
 import { useBoardContext } from '@/Board/context'
 import {
 	type TileCacheStatus,
@@ -11,7 +12,6 @@ import {
 } from '@/Board/hooks/useTileData'
 import type { TileVariants } from '@/Shared/components/Tile'
 import type { TileDB } from '@/Shared/types/db-types/boards'
-import { CombinedTileDeviation } from '../Table/components/StopPlaceDeviation'
 
 type Props = {
 	combinedTile: TileDB[]

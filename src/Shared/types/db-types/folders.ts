@@ -1,5 +1,5 @@
-import type { BoardId } from '../../types/db-types/boards'
-import type { UserId } from '../../types/db-types/users'
+import type { BoardId } from '@/Shared/types/db-types/boards'
+import type { UserId } from '@/Shared/types/db-types/users'
 
 export type FolderDB = {
 	id?: FolderId

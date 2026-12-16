@@ -1,6 +1,6 @@
 import { HomeIcon, MapPinIcon } from '@entur/icons'
 import type { BoardLanguage } from '@/Shared/types/db-types/boards'
-import type { TTransportMode } from '../types/graphql-schema'
+import type { TTransportMode } from '@/types/graphql-schema'
 
 export type TLineFragment = {
 	__typename?: 'Line'

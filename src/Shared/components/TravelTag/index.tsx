@@ -1,7 +1,7 @@
+import { TransportIcon } from '@components/TransportIcon'
 import type { BoardLanguage } from '@/Shared/types/db-types/boards'
 import { getColumnLabel } from '@/Shared/utils/translations'
 import type { TTransportMode, TTransportSubmode } from '@/types/graphql-schema'
-import { TransportIcon } from '../TransportIcon'
 
 type ColorMode = TTransportMode | 'regional-bus'
 
