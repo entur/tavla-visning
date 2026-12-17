@@ -140,7 +140,7 @@ export function BoardTile({
 
 					{customDeviation ?? <StopPlaceQuayDeviation situations={situations} />}
 				</div>
-				<div className="flex h-full w-full items-center justify-center text-center text-primary">
+				<div className="flex grow min-h-[2.5em] w-full items-center justify-center text-center text-primary">
 					{getUiLabel(isArrivals ? 'noArrivalsNearFuture' : 'noDeparturesNearFuture', language)}
 				</div>
 			</Tile>
