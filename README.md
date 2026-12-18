@@ -94,8 +94,9 @@ Med BrowserStack Live og Local Testing kan du åpne din lokale versjon av appen 
 
 ## Lisenser og betingelser
 
-Copyright © Entur AS.
+Copyright © Entur AS. Licensed under the EUPL.
 
 - **Kode:** [EUPL-1.2](LICENSE)
-- **Fonter:** Egen lisens ([Nationale](https://playtype.com/typefaces/nationale/)). Fontene er ikke omfattet av EUPL.
-- **Varemerker (logo, illustrasjoner, bilder):** Kun for Entur.
+- **Fonter:** Nationale-fontene som `src/Shared/styles/fonts.css` viser til har egen lisens ([Nationale](https://playtype.com/typefaces/nationale/)) og er ikke omfattet av EUPL.
+- **Logoer, illustrasjoner og bilder:** Bildefilene i `src/Shared/assets/logos/`, `src/Shared/assets/illustrations/` og ikonene i `public/` er ikke omfattet av EUPL. Alle rettigheter forbeholdt Entur AS. Tredjepartslogoer tilhører sine eiere.
+- **Varemerker:** EUPL gir ingen rett til å bruke Enturs navn eller varemerker.
