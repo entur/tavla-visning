@@ -128,7 +128,7 @@ export function BoardTile({
 	if (estimatedCalls.length === 0) {
 		return (
 			<Tile state="empty" size={size}>
-				<div className="grow overflow-hidden">
+				<div className="overflow-hidden">
 					{customHeader ??
 						(displayName && (
 							<TableHeader
@@ -140,7 +140,7 @@ export function BoardTile({
 
 					{customDeviation ?? <StopPlaceQuayDeviation situations={situations} />}
 				</div>
-				<div className="flex h-full w-full items-center justify-center text-center text-primary">
+				<div className="flex grow min-h-[2.5em] w-full items-center justify-center text-center leading-em-base text-primary">
 					{getUiLabel(isArrivals ? 'noArrivalsNearFuture' : 'noDeparturesNearFuture', language)}
 				</div>
 			</Tile>

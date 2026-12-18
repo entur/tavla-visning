@@ -281,3 +281,9 @@
 		text-decoration: line-through;
 	}
 }
+
+@layer utilities {
+	.max-h-content {
+		max-height: fit-content;
+	}
+}
