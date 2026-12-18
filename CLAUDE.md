@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Change a **real-time interval** (polling, heartbeat, SSE, daily reload) → update **Real-Time Mechanisms**
 - Add a **display scenario** under `src/Board/scenarios/` or change the **data flow** → update **Architecture**
 - Move or rename a **key file** listed under **Key Files** (verify the link still resolves)
-- Change **tooling, commands, or build setup** (Biome, husky, codegen, legacy targets, deploy) → update **Commands** / **Build Notes**
+- Change **tooling, commands, or build setup** (Biome, husky, codegen, legacy targets, deploy) → update **Commands** / **Build Notes** (and `docs/nettleserstotte.md` for legacy targets/polyfills)
 - Change **code-style or styling conventions** (lint rules, theming, font scaling) → update **Code Style** / **Styling**
 
 When something documented here moves, the cheapest verification is to check that every linked path under **Key Files** still exists. Keep `README.md` in sync too — it links here and shares the onboarding steps.
@@ -106,7 +106,7 @@ Add a new layout by adding a variant to the `LayoutMode` union, a new sibling co
 
 ### Real-Time Mechanisms
 
-- **30s polling** via SWR in `useQuery` for departure data
+- **30s polling** via SWR in `useQuery` (when `poll: true`) and `useQueries` (always) for departure data
 - **`useRefresh()`** — long-polling `fetch` loop against the backend's `/subscribe/:boardId` endpoint for board config changes (not SSE/`EventSource`); re-issues the request after each response, with a 10s retry backoff on error
 - **`useHeartbeat()`** — sends keep-alive every 60s for analytics; the response also carries the backend's current time, used to sync a local clock offset (`src/Shared/utils/serverTime.ts`) so the displayed clock and departure times stay correct even when the display hardware's own system clock is wrong. Skipped for preview boards, when shown via preview mode (`?isPreview=true`), or when `isHeartbeatDisabled()` (`src/Shared/utils/disableHeartbeat.ts`) is true — visit any board/stop URL with `?disableHeartbeat=true` once to turn heartbeat off for that browser (persisted in `localStorage`) until `?disableHeartbeat=false` turns it back on; use this when opening a real `vis-tavla.entur.no`/`vis-tavla.dev.entur.no` URL (this app's own domain, not the `tavla.entur.no` admin app) to check on production data so it doesn't get counted as an active viewer; the flag is per-origin, so it applies to every board/stop URL on the same domain but not across `vis-tavla.entur.no`, `.dev.`, and `.staging.` separately
 - **24h reload** — `useReloadDaily()` (`src/Shared/hooks/useReloadDaily.ts`), called from both `Page.tsx` and `StopPage.tsx`, forces a full page refresh daily
@@ -286,4 +286,4 @@ Fyll ut **Bakgrunn** og **Løsning**. La **Bilder**-tabellen og **Sjekkliste** s
 
 ## Build Notes
 
-Legacy browser support (Chrome 49+ on display hardware) via `@vitejs/plugin-legacy` — ES2015 output with core-js, regenerator-runtime, and whatwg-fetch polyfills. Deployment uses Docker + Helm charts in `helm/tavla-visning/`.
+Legacy browser support (Chrome 49+ on display hardware) via `@vitejs/plugin-legacy` (`targets: ['chrome>=49']`): the plugin emits modern chunks for recent browsers plus `*-legacy-*.js` chunks that Babel transpiles — `node_modules` (incl. `@entur/*`) included — down to what Chrome 49 supports. That is ES2015-level syntax, not ES5. `src/main.tsx` imports `core-js/stable`, `regenerator-runtime`, `abortcontroller-polyfill` and `whatwg-fetch`. `build.target`/`esbuild.target` in `vite.config.ts` have no effect (overridden by the plugin / ignored under Oxc). See [`docs/nettleserstotte.md`](docs/nettleserstotte.md) for details and how to check the build output for too-new syntax — keep it in sync when changing legacy targets or polyfills. Deployment uses Docker + Helm charts in `helm/tavla-visning/`.

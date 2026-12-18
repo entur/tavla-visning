@@ -91,3 +91,4 @@ Med BrowserStack Live og Local Testing kan du åpne din lokale versjon av appen 
 
 - [`CLAUDE.md`](CLAUDE.md) — detaljert arkitektur, datakjede, sanntidsmekanismer, path-aliaser og kodestil.
 - [`docs/EXPLORER_LINKS.md`](docs/EXPLORER_LINKS.md) — GraphQL Explorer-lenker for spørringene.
+- [`docs/nettleserstotte.md`](docs/nettleserstotte.md) — nettleserstøtte, legacy-bygget og hvordan man tester mot gamle nettlesere.
