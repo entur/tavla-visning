@@ -91,3 +91,11 @@ Med BrowserStack Live og Local Testing kan du åpne din lokale versjon av appen 
 
 - [`CLAUDE.md`](CLAUDE.md) — detaljert arkitektur, datakjede, sanntidsmekanismer, path-aliaser og kodestil.
 - [`docs/EXPLORER_LINKS.md`](docs/EXPLORER_LINKS.md) — GraphQL Explorer-lenker for spørringene.
+
+## Lisenser og betingelser
+
+Copyright © Entur AS.
+
+- **Kode:** [EUPL-1.2](LICENSE)
+- **Fonter:** Egen lisens ([Nationale](https://playtype.com/typefaces/nationale/)). Fontene er ikke omfattet av EUPL.
+- **Varemerker (logo, illustrasjoner, bilder):** Kun for Entur.
