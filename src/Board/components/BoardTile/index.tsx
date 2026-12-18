@@ -164,7 +164,7 @@ export function BoardTile({
 						/>
 					))}
 
-				<div className={`${showExpandedNextDeparture ? 'min-h-12 md:min-h-24' : 'mb-4'}`}>
+				<div className="mb-4">
 					{customDeviation ?? <StopPlaceQuayDeviation situations={situations} />}
 				</div>
 
