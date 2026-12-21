@@ -42,7 +42,7 @@ function ExpandedNextDeparture({
 	const aimedTime = isArrivals ? departure.aimedArrivalTime : departure.aimedDepartureTime
 
 	return (
-		<div className="flex flex-col pt-em-0.5 pb-em-1 text-em-xl2 supports-[display:grid]:min-h-[50%] supports-[display:grid]:justify-center">
+		<div className="flex min-h-[50%] flex-col justify-center pt-em-0.5 pb-em-1 text-em-xl2">
 			<div className="self-start">
 				<TravelTag
 					transportMode={transportMode}
