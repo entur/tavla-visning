@@ -42,7 +42,7 @@ function ExpandedNextDeparture({
 	const aimedTime = isArrivals ? departure.aimedArrivalTime : departure.aimedDepartureTime
 
 	return (
-		<div className="flex min-h-[50%] flex-col justify-center pt-em-0.5 pb-em-1 text-em-xl2">
+		<div className="flex min-h-[50%] flex-col justify-center pb-em-1 text-em-xl2">
 			<div className="self-start">
 				<TravelTag
 					transportMode={transportMode}
@@ -52,13 +52,11 @@ function ExpandedNextDeparture({
 					language={language}
 				/>
 			</div>
-			<div className="flex justify-between items-center mt-4">
-				<div
-					className={`mt-4 mr-4 lg:mt-8 ${deviationType !== 'no-deviation' ? 'block' : 'hidden'}`}
-				>
+			<div className="flex justify-between items-center mt-em-1">
+				<div className={`mr-em-0.5 ${deviationType !== 'no-deviation' ? 'block' : 'hidden'}`}>
 					<DeviationIcon deviationType={deviationType} isHighlighted={isHighlighted} />
 				</div>
-				<div className="flex min-w-0 w-full justify-between items-center mt-4">
+				<div className="flex min-w-0 w-full justify-between items-center mt-em-0.25">
 					<div className="min-w-0 line-clamp-2 overflow-ellipsis break-words text-em-xl3 lg:text-em-xl4 leading-tight">
 						{via ? `${destination} via ${via}` : destination}
 					</div>
