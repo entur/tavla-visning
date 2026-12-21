@@ -175,6 +175,7 @@ export function BoardTile({
 							stopPlaceSituations={situations}
 							currentVisibleSituationId={currentVisibleSituationId}
 							numberOfVisibleSituations={uniqueSituations?.length}
+							showPlatform={columns.includes('platform')}
 						/>
 					)}
 
