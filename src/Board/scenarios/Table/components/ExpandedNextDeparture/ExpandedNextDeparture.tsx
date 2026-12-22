@@ -8,7 +8,7 @@ import { getPlatformLabel } from '@/Shared/utils/translations'
 import { isNotNullOrUndefined } from '@/Shared/utils/typeguards'
 import type { TDepartureFragment, TSituationFragment } from '@/types/graphql-operations'
 
-function ExpandedNextDeparture({
+export function ExpandedNextDeparture({
 	departure,
 	stopPlaceSituations,
 	currentVisibleSituationId,
@@ -38,7 +38,7 @@ function ExpandedNextDeparture({
 			? (getAirPublicCode(departure.serviceJourney.id ?? '') ?? '')
 			: (departure.serviceJourney.line.publicCode ?? '')
 
-	const showPlatformCode = showPlatform ? departure.quay?.publicCode : undefined
+	const platformCode = showPlatform ? departure.quay?.publicCode : undefined
 	const platformTransportMode =
 		transportMode === 'bus' && transportSubmode === 'railReplacementBus' ? 'rail' : transportMode
 	const platformLabel = getPlatformLabel([platformTransportMode], language)
@@ -71,10 +71,10 @@ function ExpandedNextDeparture({
 				<div className="min-w-0 flex-1 line-clamp-2 overflow-ellipsis break-words text-em-xl3 lg:text-em-xl4 leading-tight">
 					{via ? `${destination} via ${via}` : destination}
 				</div>
-				{showPlatformCode && (
+				{platformCode && (
 					<div className="ml-em-1 flex shrink-0 flex-col items-center">
 						<div className="flex h-0 items-end text-em-sm leading-em-base">{platformLabel}</div>
-						<div className="text-em-xl lg:text-em-xl2 leading-em-base">{showPlatformCode}</div>
+						<div className="text-em-xl lg:text-em-xl2 leading-em-base">{platformCode}</div>
 					</div>
 				)}
 				<div className="shrink-0 ml-em-1 whitespace-nowrap text-right">
@@ -91,5 +91,3 @@ function ExpandedNextDeparture({
 		</div>
 	)
 }
-
-export { ExpandedNextDeparture }

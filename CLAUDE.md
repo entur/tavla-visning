@@ -76,6 +76,9 @@ URL (boardId) → Page.tsx
   normal `Table`, which then only lists the remaining departures. `BoardTile`
   (`src/Board/components/BoardTile/index.tsx`) owns the split between hero and table. Not wired up
   for `CombinedTile`. Add new modes to the `TileViewMode` union and branch on them in `BoardTile`.
+  The hero shows the platform/track (labelled «Plattform»/«Spor» via `getPlatformLabel()`) when the
+  tile has the `platform` column, and uses a smaller font when `tileCount` from `BoardContext` is
+  above 2 (board-wide count, not the tile's own size).
 
 ### Board Layout Selection
 
@@ -253,7 +256,7 @@ We squash-merge, so the **PR title** becomes the commit message on `main`. Start
 - [`src/Shared/utils/queryParam.ts`](src/Shared/utils/queryParam.ts) — `readBooleanQueryParamValue()`, the shared `true`/`false`/`null` URL query-param reader; also exports `hasPreviewQueryParam()` (`?isPreview=true`, used by `useHeartbeat()`/`useRefresh()`)
 - [`src/Shared/utils/disableHeartbeat.ts`](src/Shared/utils/disableHeartbeat.ts) — `isHeartbeatDisabled()`, backing the `?disableHeartbeat=true`/`false` query param (persisted in `localStorage`) that `useHeartbeat()` checks to skip sending heartbeats, for developers checking production data without being counted as an active viewer
 - [`src/Shared/utils/logQueue.ts`](src/Shared/utils/logQueue.ts) — offline retry queue for `report.ts`; persists failed log POSTs to `localStorage` and flushes them on the `online` event
-- [`src/Board/context.ts`](src/Board/context.ts) — `BoardContext`, carries `isArrivals` and `language`
+- [`src/Board/context.ts`](src/Board/context.ts) — `BoardContext`, carries `isArrivals`, `language` and `tileCount` (1 for combined tiles)
 - [`vite.config.ts`](vite.config.ts) — path aliases, legacy browser targets, CSP headers
 
 ## Pull Requests
