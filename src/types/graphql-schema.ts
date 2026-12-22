@@ -19,14 +19,7 @@ export type Scalars = {
 }
 
 export type TAbsoluteDirection =
-	| 'east'
-	| 'north'
-	| 'northeast'
-	| 'northwest'
-	| 'south'
-	| 'southeast'
-	| 'southwest'
-	| 'west'
+	'east' | 'north' | 'northeast' | 'northwest' | 'south' | 'southeast' | 'southwest' | 'west'
 
 export type TAffectedLine = {
 	__typename?: 'AffectedLine'
@@ -1040,11 +1033,7 @@ export type TPtSituationElement = {
 }
 
 export type TPurchaseWhen =
-	| 'advanceAndDayOfTravel'
-	| 'dayOfTravelOnly'
-	| 'other'
-	| 'timeOfTravelOnly'
-	| 'untilPreviousDay'
+	'advanceAndDayOfTravel' | 'dayOfTravelOnly' | 'other' | 'timeOfTravelOnly' | 'untilPreviousDay'
 
 /** A place such as platform, stance, or quayside where passengers have access to PT vehicles. */
 export type TQuay = TPlaceInterface & {
