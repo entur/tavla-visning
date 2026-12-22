@@ -5,7 +5,7 @@ import { type ReactNode, useEffect } from 'react'
 import { useBoardContext } from '@/Board/context'
 import type { CustomName, TileFetchState } from '@/Board/hooks/useTileData'
 import { Table } from '@/Board/scenarios/Table'
-import { ExpandedNextDeparture } from '@/Board/scenarios/Table/components/ExpandedNextDeparture'
+import { ExpandedNextDeparture } from '@/Board/scenarios/Table/components/ExpandedNextDeparture/ExpandedNextDeparture'
 import { StopPlaceQuayDeviation } from '@/Board/scenarios/Table/components/StopPlaceDeviation'
 import { TileSituations } from '@/Board/scenarios/Table/components/TileSituations'
 import { HasFetchErrorContext } from '@/Board/scenarios/Table/contexts'
@@ -175,6 +175,7 @@ export function BoardTile({
 							stopPlaceSituations={situations}
 							currentVisibleSituationId={currentVisibleSituationId}
 							numberOfVisibleSituations={uniqueSituations?.length}
+							showPlatform={columns.includes('platform')}
 						/>
 					)}
 

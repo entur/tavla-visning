@@ -47,6 +47,7 @@ function Board({
 	const tiles = board.tiles
 	const fontScaleClass = getFontScale(board.meta?.fontSize)
 	const language = board.language ?? 'nb'
+	const tileCount = board.isCombinedTiles ? 1 : tiles.length
 
 	const getTileSize = (tileIndex: number) => {
 		if (tiles.length % 2 === 1 && tileIndex === 0) {
@@ -67,6 +68,7 @@ function Board({
 				boardId: board.id,
 				isArrivals: board.isArrivals ?? false,
 				language,
+				tileCount,
 			}}
 		>
 			{showCacheInfoMessage && (
@@ -77,11 +79,7 @@ function Board({
 					</LeadParagraph>
 				</div>
 			)}
-			<BoardLayout
-				layout={board.layout}
-				tileCount={board.isCombinedTiles ? 1 : tiles.length}
-				fontScale={fontScaleClass}
-			>
+			<BoardLayout layout={board.layout} tileCount={tileCount} fontScale={fontScaleClass}>
 				{board.isCombinedTiles ? (
 					<CombinedTile
 						key={tiles.map((tile) => tile.uuid).join('-')}
