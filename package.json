@@ -27,9 +27,9 @@
     ]
   },
   "dependencies": {
-    "@entur/button": "5.2.4",
+    "@entur/button": "5.2.5",
     "@entur/icons": "10.2.0",
-    "@entur/loader": "0.9.4",
+    "@entur/loader": "0.9.5",
     "@entur/tokens": "4.4.0",
     "@entur/typography": "3.3.0",
     "abortcontroller-polyfill": "1.7.8",
@@ -43,7 +43,7 @@
     "whatwg-fetch": "3.6.20"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/import-types-preset": "5.0.0",
     "@graphql-codegen/typed-document-node": "8.0.0",
@@ -60,13 +60,13 @@
     "core-js": "3.51.0",
     "husky": "9.1.7",
     "jsdom": "31.3.0",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "postcss": "8.5.35",
     "regenerator-runtime": "0.14.1",
     "selenium-webdriver": "4.55.0",
     "tailwindcss": "3.4.19",
     "terser": "5.51.4",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
