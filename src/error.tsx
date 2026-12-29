@@ -1,6 +1,6 @@
 import { Button } from '@entur/button'
 import { Loader } from '@entur/loader'
-import { Heading3 } from '@entur/typography'
+import { Heading3 } from '@entur/typography/legacy'
 import BeaverIllustration from './Shared/assets/illustrations/BeaverIllustration.png'
 import type { BoardDB } from './Shared/types/db-types/boards'
 
