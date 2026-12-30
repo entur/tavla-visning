@@ -24,8 +24,8 @@ importers:
         specifier: 4.4.0
         version: 4.4.0
       '@entur/typography':
-        specifier: 3.3.0
-        version: 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 4.0.0
+        version: 4.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       abortcontroller-polyfill:
         specifier: 1.7.8
         version: 1.7.8
@@ -844,20 +844,8 @@ packages:
   '@entur/tokens@4.4.0':
     resolution: {integrity: sha512-xM4tpk9Eyjtwy/Qdf0/rEDYosmPn8/hASPytuBn1i0I24v+dtON/ap0bEQbSTPGuf+ESKyPXJHL/Vy3aUPsziw==}
 
-  '@entur/typography@3.3.0':
-    resolution: {integrity: sha512-ghjS5OEkKEnznko5Phovp2jc/oUqNbeiih/zQbmDi6uMBuqFjT1oBp7VlcIrJnDZrucwjCd03fdzV6Waha1eQQ==}
-    peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
-
   '@entur/typography@4.0.0':
     resolution: {integrity: sha512-J6hfmSbKL1PQ7ZlUBgB7BDpm9uZ+RraRLwvXmeh+vjN4/MPJ1eEqQZVLkz02UorfV8bbrz4ZaFP7biFYZBdbMw==}
-    peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
-
-  '@entur/utils@0.17.0':
-    resolution: {integrity: sha512-NusK5IA2ABX2MXTS79MVHwYc8tfMbo7dEM13lfi9vm+8/jSjqjxG9qqmAvg9aMTY30FH1d7B/HK+PsvD+Ula4Q==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -4267,16 +4255,6 @@ snapshots:
     dependencies:
       hex-rgb: 4.3.0
 
-  '@entur/typography@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@entur/icons': 10.2.0(react@19.3.1)
-      '@entur/tokens': 4.4.0
-      '@entur/utils': 0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      classnames: 2.5.1
-      modern-normalize: 3.0.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
   '@entur/typography@4.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@entur/icons': 10.2.0(react@19.3.1)
@@ -4286,12 +4264,6 @@ snapshots:
       modern-normalize: 3.0.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@entur/utils@0.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tiny-warning: 1.0.3
 
   '@entur/utils@0.17.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

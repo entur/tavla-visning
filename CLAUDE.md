@@ -234,6 +234,7 @@ We squash-merge, so the **PR title** becomes the commit message on `main`. Start
 ## Styling
 
 - Tailwind utility classes only — no CSS modules
+- Import Entur typography from `@entur/typography/legacy` (`Heading3`, `Paragraph` …), not the new `Heading`/`Text` from `@entur/typography`. The new components are styled only inside CSS cascade layers (`@layer eds.*`), which Chrome < 99 ignores, so they render unstyled on the legacy screens (Chrome 49 target). The legacy classes are unlayered.
 - CSS variables for theming: `var(--main-background-color)`, `var(--main-text-color)` (see `src/styles/globals.css`)
 - Data attributes control theme: `data-theme="dark|light"`, `data-transport-palette="default|blue-bus|green-bus|atb|fram|svipper|reis|brakar"`
 - Font scaling via `getFontScale()` from `src/Board/scenarios/Board/utils.ts` with `text-em-*` classes

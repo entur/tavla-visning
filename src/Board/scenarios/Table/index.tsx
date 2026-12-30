@@ -1,4 +1,4 @@
-import { Paragraph } from '@entur/typography'
+import { Paragraph } from '@entur/typography/legacy'
 import { isArray } from 'lodash'
 import { useBoardContext } from '@/Board/context'
 import type { CustomName } from '@/Board/hooks/useTileData'

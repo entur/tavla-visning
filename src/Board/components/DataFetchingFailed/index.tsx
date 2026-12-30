@@ -1,4 +1,4 @@
-import { Heading3, Paragraph } from '@entur/typography'
+import { Heading3, Paragraph } from '@entur/typography/legacy'
 import type { BoardLanguage } from '@/Shared/types/db-types/boards'
 import { getUiLabel } from '@/Shared/utils/translations'
 
