@@ -91,7 +91,11 @@ component. It composes four sibling components in the same folder:
 - **`AutoLayout`** — the original CSS Grid layout (with a flex fallback for browsers without grid
   support), font size scales with tile count
 - **`LinearLayout`** — tiles in a single row (`horizontal`) or column (`vertical`), parameterized by
-  `direction`
+  `direction`. In a column, tiles shrink to their content (`max-h-content`) in modern browsers; in
+  browsers without CSS Grid (Chrome 49) `LEGACY_ABSOLUTE_FALLBACK` instead absolutely positions each
+  tile to fill its slot, since those browsers neither resolve percentage heights inside flex items nor
+  compute `fit-content` correctly (tiles then share the height equally). Grid support is only used
+  for detection — the layout itself is flexbox
 - **`HighlightLayout`** — one enlarged tile (always the first tile in `BoardDB.tiles`, in board
   order — admin controls which tile is "first") plus the rest stacked in a column; built by nesting
   `LinearLayout`
